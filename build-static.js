@@ -59,31 +59,10 @@ fs.writeFileSync(index, fs.readFileSync(index, 'utf8')
   .replace('<script src="app.js', `<script>window.STATIC_API = true; window.BUILD = '${BUILD}';</script>\n  <script src="app.js`));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // serve files as-is (no Jekyll pass)
 
-let files = 0;
-let bytes = 0;
-const missing = [];
-const seen = new Set();
-for (const req of requests()) {
-  const url = new URL(req, 'http://x');
-  const rel = staticApiPath(url.pathname, url.searchParams);
-  if (seen.has(rel)) continue;
-  seen.add(rel);
-  const out = api(url.pathname, url.searchParams);
-  if (!out || out.status !== 200) { missing.push(req); continue; }
-  const text = JSON.stringify(out.body);
-  const file = path.join(OUT, rel);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, text);
-  files += 1;
-  bytes += text.length;
-  if (files % 2000 === 0) console.log(`  ${files} files…`);
-}
-console.log(`Wrote ${files} API files (${(bytes / 1048576).toFixed(1)} MB) to ${OUT} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-if (missing.length) console.log(`${missing.length} request(s) had no data, e.g. ${missing.slice(0, 5).join(', ')}`);
-
 // Guard: real account identifiers must never ship. local/markers.txt (gitignored, one string per
 // line; # starts a comment) lists them; the build FAILS if any appears in dist/, docs/ or any
-// tracked file. Only file names are reported, never the strings themselves.
+// tracked file. Only file names are reported, never the strings themselves. The API files are
+// checked from memory as they are written; the rest of dist/ is scanned after.
 const markersFile = path.join(__dirname, 'local', 'markers.txt');
 if (!fs.existsSync(markersFile)) {
   console.error('BUILD FAILED: local/markers.txt is missing. It lists the real account identifiers (one per line) the leak guard looks for.');
@@ -96,10 +75,38 @@ if (!markers.length) {
 }
 const BINARY = new Set(['.webp', '.png', '.jpg', '.jpeg', '.gif', '.ico', '.mp3', '.ogg', '.wav', '.mp4', '.glb', '.woff', '.woff2', '.zip']);
 const leaks = new Set();
+const hasMarker = (text) => { const low = text.toLowerCase(); return markers.some((m) => low.includes(m)); };
+
+let files = 0;
+let bytes = 0;
+const missing = [];
+const seen = new Set();
+const madeDirs = new Set();
+const written = new Set(); // absolute paths of the API files, already guard-checked
+for (const req of requests()) {
+  const url = new URL(req, 'http://x');
+  const rel = staticApiPath(url.pathname, url.searchParams);
+  if (seen.has(rel)) continue;
+  seen.add(rel);
+  const out = api(url.pathname, url.searchParams);
+  if (!out || out.status !== 200) { missing.push(req); continue; }
+  const text = JSON.stringify(out.body);
+  const file = path.join(OUT, rel);
+  const dir = path.dirname(file);
+  if (!madeDirs.has(dir)) { fs.mkdirSync(dir, { recursive: true }); madeDirs.add(dir); }
+  fs.writeFileSync(file, text);
+  written.add(file);
+  if (hasMarker(text)) leaks.add(path.relative(__dirname, file));
+  files += 1;
+  bytes += text.length;
+  if (files % 2000 === 0) console.log(`  ${files} files…`);
+}
+console.log(`Wrote ${files} API files (${(bytes / 1048576).toFixed(1)} MB) to ${OUT} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+if (missing.length) console.log(`${missing.length} request(s) had no data, e.g. ${missing.slice(0, 5).join(', ')}`);
+
 const check = (file) => {
-  if (BINARY.has(path.extname(file).toLowerCase())) return;
-  const text = fs.readFileSync(file, 'utf8').toLowerCase();
-  if (markers.some((m) => text.includes(m))) leaks.add(path.relative(__dirname, file));
+  if (written.has(file) || BINARY.has(path.extname(file).toLowerCase())) return;
+  if (hasMarker(fs.readFileSync(file, 'utf8'))) leaks.add(path.relative(__dirname, file));
 };
 const walk = (dir) => {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {

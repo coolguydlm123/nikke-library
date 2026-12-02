@@ -109,7 +109,7 @@ const MyNikkes = (() => {
         </ol>
         <p class="key note">Shiftypad may detect DevTools and reload the page when execution pauses; if that happens, use the userscript.</p>
       </details>
-      <textarea id="mn-text" class="mn-text" rows="4" placeholder="Paste the exported JSON here" spellcheck="false">${esc(m.text)}</textarea>
+      <textarea id="mn-text" class="mn-text" rows="4" aria-label="Exported account JSON" placeholder="Paste the exported JSON here" spellcheck="false">${esc(m.text)}</textarea>
       <div class="mn-drop" id="mn-drop">…or drop nikke-account.json here, or <label class="link-btn">choose a file<input type="file" id="mn-file" accept=".json,application/json" hidden></label></div>
       <div class="sim-actions"><button class="nav-btn" id="mn-import">Import</button>${m.acct ? '<button class="nav-btn" id="mn-cancel">Cancel</button>' : ''}</div>
       ${m.msg ? `<p class="${m.msg.ok ? 'key' : 'error'} mn-msg">${esc(m.msg.text)}</p>` : ''}

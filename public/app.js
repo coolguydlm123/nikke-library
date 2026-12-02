@@ -252,7 +252,28 @@ function renderHome() {
   });
 }
 
+// Runs the route with feedback: the old page dims if the data takes over 200 ms, and a failed
+// request (offline, host hiccup) says so instead of leaving the old page up as if nothing happened.
+let navToken = 0;
 async function dispatch() {
+  const token = ++navToken;
+  const reader = $('#reader');
+  const slow = setTimeout(() => { if (token === navToken) { reader.classList.add('loading'); reader.setAttribute('aria-busy', 'true'); } }, 200);
+  try {
+    await dispatchRoute();
+  } catch (e) {
+    console.error(e);
+    if (token === navToken && e instanceof TypeError) {
+      reader.innerHTML = '<div class="error">Couldn’t load this page. Check your connection, then <a href="#" id="retry-load">try again</a>.</div>';
+      $('#retry-load').onclick = (ev) => { ev.preventDefault(); dispatch(); };
+    }
+  } finally {
+    clearTimeout(slow);
+    if (token === navToken) { reader.classList.remove('loading'); reader.removeAttribute('aria-busy'); }
+  }
+}
+
+async function dispatchRoute() {
   document.body.classList.toggle('at-home', !location.hash || location.hash === '#/' || location.hash === '#');
   setBrowse(false);
   if (document.body.classList.contains('at-home')) {
@@ -373,7 +394,7 @@ async function route() {
   if (!m) { renderTree(); return; }
   const id = decodeURIComponent(m[1]);
   const res = await apiFetch('/api/scene?id=' + encodeURIComponent(id));
-  if (!res.ok) { $('#reader').innerHTML = `<div class="error">Scene "${esc(id)}" not found.</div>`; return; }
+  if (!res.ok) { $('#reader').innerHTML = res.status === 404 ? `<div class="error">Scene "${esc(id)}" not found.</div>` : '<div class="error">Couldn’t load this scene. Try again in a moment.</div>'; return; }
   state.scene = await res.json();
   state.choices = {};
   state.step = 0;
