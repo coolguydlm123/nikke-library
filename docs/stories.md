@@ -264,6 +264,25 @@ the member's name and icon, the player's on the right.
 
 ---
 
+## 7c. Event Scenes (gallery)
+
+A Stories category (`cg`, `StoryLibrary.buildEventScenes`) showing every event CG: the
+`EventScene_*` sprites of the `scenariobackground` bundles (1,237 in the SD set; the HD set has
+the same names). They're the same web copies the reader uses as backgrounds, so the gallery
+adds no images.
+
+- **Which story shows which picture:** while indexing, every scene's `set_background` values
+  starting `EventScene_` are recorded. 1,162 of the 1,237 pictures are shown by at least one
+  scene.
+- **Groups:** a picture is grouped under the story group (chapter, event …) of the first scene
+  that shows it, in the game's scene order. The other 75 are grouped by name, marked
+  "(not in a story)".
+- **Page:** `#/stories/cg/<group>` is a picture grid; a picture opens the first scene that
+  shows it, and "n scenes" says how many scenes use it.
+- **Size:** about 150 KB more in `/api/stories`; no extra image files.
+
+---
+
 ## 8. Characters on stage, positions and camera (in the data, not shown)
 
 The reader doesn't show characters standing on stage. A version that did was built and then

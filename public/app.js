@@ -328,6 +328,16 @@ async function dispatchRoute() {
   return route();
 }
 
+// Event Scenes: a picture opens the first scene that shows it (or the gallery when no story does).
+const cgHref = (catId, groupId, s) => (s.scene ? `#/scene/${encodeURIComponent(s.scene)}` : `#/stories/${catId}/${encodeURIComponent(groupId)}`);
+function cgGallery(cat, group) {
+  return `<div class="home"><h1>${esc(group.label)}</h1>
+    <p class="home-sub">Event Scenes${group.sub ? ` · ${esc(group.sub)}` : ''} · ${group.scenes.length} picture${group.scenes.length === 1 ? '' : 's'}. A picture opens the scene that shows it.</p>
+    <div class="cg-grid">${group.scenes.map((s) => `<a class="cg-item" href="${cgHref(cat.id, group.id, s)}">
+      ${gameImg('scenariobackground', s.id, 'cg-img')}<span>${esc(s.label)}${s.uses > 1 ? ` <span class="key">· ${s.uses} scenes</span>` : ''}${s.scene ? '' : ' <span class="key">· not in a story</span>'}</span></a>`).join('')}</div>
+    <p class="home-sub"><a href="#/stories/${cat.id}">← All event scenes</a></p></div>`;
+}
+
 // Stories landing page, so the section works without the sidebar (phones):
 // #/stories = categories + the current category's groups, #/stories/<cat> = another
 // category's groups, #/stories/<cat>/<group> = that group's scenes.
@@ -337,6 +347,7 @@ function renderStoriesHub() {
   if (cat.id !== state.cat) { state.cat = cat.id; store.set('cat', state.cat); renderTabs(); renderTree(); }
   const count = (c) => c.groups.reduce((n, g) => n + g.scenes.length, 0);
   const group = groupId && cat.groups.find((g) => g.id === decodeURIComponent(groupId));
+  if (group && cat.id === 'cg') { $('#reader').innerHTML = cgGallery(cat, group); return; }
   if (group) {
     $('#reader').innerHTML = hubHtml({
       title: group.label,
@@ -381,7 +392,7 @@ function renderTree() {
     const open = (f && !groupHit) || scenes.some((s) => s.id === activeId);
     return `<details class="group" ${open ? 'open' : ''}>
       <summary>${esc(g.label)}<span class="count">${scenes.length}</span></summary>
-      ${scenes.map((s) => `<a class="scene-link ${s.id === activeId ? 'active' : ''}" href="#/scene/${encodeURIComponent(s.id)}" title="${esc(s.id)}">
+      ${scenes.map((s) => `<a class="scene-link ${s.id === activeId ? 'active' : ''}" href="${s.scene !== undefined ? cgHref(cat.id, g.id, s) : `#/scene/${encodeURIComponent(s.id)}`}" title="${esc(s.id)}">
         <span>${esc(s.label)}</span><span class="lines">${s.lines}</span></a>`).join('')}
     </details>`;
   }).join('');

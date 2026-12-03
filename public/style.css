@@ -879,3 +879,10 @@ body.at-home .sidebar { display: none; }
 .shop-item details.box { white-space: normal; margin-left: 6px; }
 .roster td:has(> .shop-item) { min-width: 240px; white-space: normal; }
 .roster.sticky-first.shop-names tbody td:first-child { white-space: normal; min-width: 130px; max-width: 190px; } /* long names wrap instead of filling the phone */
+
+/* Stories: Event Scenes gallery */
+.cg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cg-item { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); font-size: 12.5px; }
+.cg-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
+.cg-item:hover .cg-img { border-color: var(--accent); }
+@media (max-width: 760px) { .cg-grid { grid-template-columns: repeat(2, 1fr); } }
