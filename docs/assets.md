@@ -56,9 +56,15 @@ names `dp, en, ja, ko, fd, saus, core`).
 ### HD vs SD
 
 Most bundles exist twice, tagged in the key: `scenariobackground(hd)_assets_...` and `...(sd)_...`.
-**Only HD bundles are used.** Every regex in `update_check.py` asks for `\(hd\)`, except
-icons-event, which also accepts untagged keys (a few events, e.g. `icons-event-24_redash`,
-have an untagged bundle as well as the HD one) and excludes `(sd)`.
+SD sprites are exactly half the width and height of HD (75% fewer pixels, e.g. backgrounds
+2048 → 1024 px, portraits 393×884 → 200×446).
+
+- **scenariobackground uses SD** (since 2026-11-25, to save disk: about 5.5 GB less). The site
+  shows backgrounds as 1024 px JPEGs, so SD looks the same online. `update_check.py` asks for
+  `^scenariobackground\(sd\)_`.
+- **Everything else uses HD**, because SD would visibly shrink icons and portraits on the site.
+  icons-event also accepts untagged keys (a few events, e.g. `icons-event-24_redash`, have an
+  untagged bundle as well as the HD one) and excludes `(sd)`.
 
 ### index.py commands
 
@@ -115,6 +121,7 @@ points there, and the family folder name is also the web folder name (`public/im
 | `icons-char-mi` | `icons-char-mi(hd)_assets_mi_cNNN_XX_s`, one per icon; **only the ones a table names are kept** | `mi/` | `MessengerRoomTable.thumbnail_image` (`mi_c010_00_s`) |
 | `icons-sns_bg` | `icons-sns_bg(hd)_assets_all` | `sns/` | `MessengerMemberTable.background_image` (`sns_bg_default`) |
 | `icons-favoriteitem` | `icons-favoriteitem(hd)_assets_all` | `si/`, `mi/`, `favoriteitem/` | `FavoriteItemTable.icon_resource_id` / `prop_resource_id`, `FavoriteItemQuestTable.quest_thumbnail_resource_id` |
+| `tts-skin` | **core** `eventui-tts_assets_tts_bg_*` / `tts_note_*` / `ttsscenecontrol` (keys in `downloads/tts-skin/keys.txt`; not in `update_check.py`, which only reads dp) | `bg/`, `track/`, `note/`, `txt/` ... (after `tts_`) | `EventTTSSkinObjectTable.resource_id` for BG and Note skins (character skins are Spine only); scene bundle pruned to gameplay sprites |
 
 `sort_images.py` only moves loose files (or icons-event's `*.bundle_export` folders). Files already
 in a subfolder are left alone. A file whose name already exists at the destination replaces it,
@@ -188,6 +195,13 @@ y/n before each step:
   `image/<family>`, then `sort_images.py`, `manifest.py build <family> --delete`, deleting the
   pending list, and finally `image_report.py`.
 - Field maps are not part of it. List them with `python maps.py ls`.
+- `check` also compares the **whole dp catalog** with the one it saw last time
+  (`manifests/catalog-dp.txt`) and lists new or changed bundles that **no family covers**,
+  grouped (e.g. `icons-skill(hd)`, `banner-seasonpass(hd)`), in `manifests/pending/untracked.txt`.
+  Groups that are never wanted (Spine, SD twins, audio, SD/3D models) are left out. Add a family to
+  `SOURCES` for anything the site needs. Before 2026-12-01 this report didn't exist, so a patch
+  that only touched untracked groups looked "up to date". It still doesn't cover the core project,
+  where event UI (`eventui-<event>`) and a few item icons (e.g. `icn_event_dicetrack_dice`) live.
 
 ## PROGRESS.md
 
