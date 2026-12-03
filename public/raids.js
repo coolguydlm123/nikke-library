@@ -1,15 +1,16 @@
-// Nikke Library — raids: Union Raid, Solo Raid, Interception and the Solo Raid Museum.
+// Nikke Library — raids: Union Raid, Solo Raid, Interception, Simulation Room Overclock and the Solo Raid Museum.
 // A Union/Solo boss page shows every difficulty and tier of that boss in its season.
 const Raids = (() => {
   const r = {
     catalogue: null,
-    kind: store.get('raidKind', 'union'), // 'union' | 'solo' | 'intercept' | 'museum'
+    kind: store.get('raidKind', 'union'), // 'union' | 'solo' | 'intercept' | 'overclock' | 'museum'
     current: null,
   };
-  const KINDS = ['union', 'solo', 'intercept', 'museum'];
+  const KINDS = ['union', 'solo', 'intercept', 'overclock', 'museum'];
   const seasonal = (kind) => kind === 'union' || kind === 'solo';
   const href = (kind, boss, season) => (seasonal(kind) ? `#/raid/${kind}/${season}/${boss}` : `#/raid/${kind}/${boss}`);
-  const levelRange = (b) => (b.lvMin === b.lvMax ? `Lv ${b.lvMin}` : `Lv ${b.lvMin}–${b.lvMax}`);
+  // Overclock seasons carry their own label (max OC level) instead of a level range.
+  const levelRange = (b) => b.meta || (b.lvMin === b.lvMax ? `Lv ${b.lvMin}` : `Lv ${b.lvMin}–${b.lvMax}`);
   const diffTag = (d) => (d === 'Normal' ? '' : `<span class="tag diff-${d.toLowerCase()}">${d.toUpperCase()}</span>`);
   const gradeClass = (g) => `grade-${String(g || '').toLowerCase()}`;
 
@@ -64,13 +65,14 @@ const Raids = (() => {
     }
     let url = null;
     if ((m = h.match(/^#\/raid\/(union|solo)\/(\d+)\/([\w-]+)/))) url = `/api/raid?kind=${m[1]}&season=${m[2]}&boss=${m[3]}`;
-    else if ((m = h.match(/^#\/raid\/(intercept|museum)\/([\w-]+)/))) url = `/api/raid?kind=${m[1]}&boss=${m[2]}`;
+    else if ((m = h.match(/^#\/raid\/(intercept|museum|overclock)\/([\w-]+)/))) url = `/api/raid?kind=${m[1]}&boss=${m[2]}`;
     if (!url) {
       r.current = null;
-      m = h.match(/^#\/raids\/(union|solo)(?:\/(\d+))?/);
+      m = h.match(/^#\/raids\/(union|solo|overclock)(?:\/(\d+))?/);
       if (m && m[1] !== r.kind) { r.kind = m[1]; store.set('raidKind', r.kind); renderTabs(); }
       renderTree();
       $('#reader').scrollTop = 0;
+      if (m?.[1] === 'overclock') return overclockHub();
       return m ? (m[2] ? seasonHub(m[1], Number(m[2])) : seasonsHub(m[1])) : overview();
     }
     const res = await apiFetch(url);
@@ -78,7 +80,7 @@ const Raids = (() => {
     r.current = await res.json();
     if (r.current.kind !== r.kind) { r.kind = r.current.kind; store.set('raidKind', r.kind); renderTabs(); }
     renderTree();
-    ({ union: bossPage, solo: bossPage, intercept: interceptPage, museum: museumPage })[r.current.kind]();
+    ({ union: bossPage, solo: bossPage, intercept: interceptPage, overclock: overclockPage, museum: museumPage })[r.current.kind]();
     $('#reader').scrollTop = 0;
   }
 
@@ -97,18 +99,35 @@ const Raids = (() => {
     const count = (k) => c[k]?.seasons.reduce((s, g) => s + g.bosses.length, 0) || 0;
     $('#reader').innerHTML = hubHtml({
       title: 'Raids',
-      text: `${c.union.seasons.length} Union Raid seasons, ${solo.length} Solo Raid seasons, ${count('intercept')} Interception and ${count('museum')} Museum bosses.`,
+      text: `${c.union.seasons.length} Union Raid seasons, ${solo.length} Solo Raid seasons, ${count('intercept')} Interception bosses, ${count('overclock')} Overclock seasons and ${count('museum')} Museum bosses.`,
       groups: [
         { title: `Union Raid · latest (${union.title})`, cards: union.bosses.map((b) => bossCard('union', b, union.id, b.slot ? `Boss ${b.slot}` : null)) },
         { title: 'Solo Raid · latest seasons', cards: solo.slice(0, SOLO_LATEST).flatMap((s) => s.bosses.map((b) => bossCard('solo', b, s.id, s.title))) },
         { title: 'All seasons', cards: ['union', 'solo'].map((k) => ({
           href: `#/raids/${k}`, title: c[k].label, n: `${c[k].seasons.length} seasons`, img: artSrc(c[k].seasons[0].bosses[0]),
           text: `Every ${c[k].label} season, newest first.` })) },
-        ...['intercept', 'museum'].flatMap((k) => c[k].seasons.map((g) => ({
-          title: k === 'museum' ? `${c.museum.label} · ${g.title}` : g.title,
-          cards: g.bosses.map((b) => bossCard(k, b, null, k === 'museum' && b.soloSeason ? `Solo S${b.soloSeason}` : null)),
-        }))),
+        ...c.intercept.seasons.map((g) => ({ title: g.title, cards: g.bosses.map((b) => bossCard('intercept', b, null, null)) })),
+        { title: 'Simulation Room Overclock · latest seasons', cards: [...ocCards(c.overclock.seasons[0].bosses.slice(0, 4)),
+          { href: '#/raids/overclock', title: 'All Overclock seasons', n: `${count('overclock')} seasons`, text: 'Penalties, OC levels and stage pools.' }] },
+        ...c.museum.seasons.map((g) => ({
+          title: `${c.museum.label} · ${g.title}`,
+          cards: g.bosses.map((b) => bossCard('museum', b, null, b.soloSeason ? `Solo S${b.soloSeason}` : null)),
+        })),
       ],
+    });
+  }
+
+  const ocCards = (seasons) => seasons.map((s) => ({
+    href: href('overclock', s.key), title: s.name, img: artSrc(s), n: s.meta,
+    text: [s.bossName, `${s.battles} battles`].filter(Boolean).join(' · '),
+  }));
+
+  function overclockHub() {
+    const c = r.catalogue.overclock;
+    $('#reader').innerHTML = hubHtml({
+      title: 'Simulation Room Overclock',
+      text: 'Every Overclock season: its penalty options, OC levels and stage pool (bosses and battles). Newest first.',
+      groups: c.seasons.map((g) => ({ title: g.title, cards: ocCards(g.bosses) })),
     });
   }
 
@@ -242,6 +261,46 @@ const Raids = (() => {
         ${damageTable(x.damageRewards, 'Damage rewards')}
         ${x.extraRewards.map((rows, i) => damageTable(rows, x.extraRewards.length > 1 ? `Bonus rewards ${i + 1}` : 'Bonus rewards')).join('')}
       </div>`;
+  }
+
+  // Simulation Room Overclock season: stage pools (Boss/Special with full battles, Elite/Normal
+  // as lists), OC levels and penalty options.
+  function overclockPage() {
+    const x = r.current;
+    const total = x.pools.reduce((s, p) => s + p.battles.length, 0);
+    const maxOc = x.levels.length ? x.levels[x.levels.length - 1].level : 0;
+    const badges = [badge(`OC 1–${maxOc}`), badge(`${total} battles`), badge(`${x.penalties.length} penalty groups`),
+      x.chapter ? badge(`Difficulty ${x.chapter.difficulty} · Chapter ${x.chapter.chapter}`) : '', x.main ? '' : badge('Beta')].join('');
+    const pool = (p) => {
+      const full = p.battles.some((b) => b.battle);
+      const rows = p.battles.map((b) => `<tr><td><div class="roster-name">${gameImg('icons-monster', b.art, 'roster-art')}<span>${esc(b.name || `Stage ${b.spot}`)}</span></div></td>
+        <td>${esc(b.area || '—')}</td><td>${esc(b.element.join(', ') || '—')}</td><td><span class="grade ${gradeClass(b.grade)}">${esc(b.grade || '—')}</span></td>
+        <td class="num">${b.time != null ? fmtDur(b.time) : '—'}</td><td class="num">${fmtNum(b.weight)}</td><td class="num">${b.group ?? '—'}</td></tr>`).join('');
+      const table = `<div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th>Target</th><th>Area</th><th>Element</th><th>Grade</th>
+        <th class="num">Time</th><th class="num">Weight</th><th class="num">Group</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      const battles = full ? p.battles.filter((b) => b.battle).map((b) => `<details class="waves-toggle"><summary>${esc(b.name || `Stage ${b.spot}`)}${b.group ? ` <span class="key">· group ${b.group}</span>` : ''} — enemies and waves</summary>
+        <div class="stage-body">${Stages.battleCards(b.battle, p.baseLv)}</div></details>`).join('') : '';
+      const lv = p.baseLv != null ? ` · base Lv ${p.baseLv}${p.stepLv ? ` (+${p.stepLv} per stage)` : ''}` : '';
+      return `<section class="card"><h3>${esc(p.type)} battles <span class="sub">${p.battles.length}${lv}</span></h3>
+        ${full ? table + battles : `<details class="waves-toggle"><summary>Show all ${p.battles.length}</summary>${table}</details>`}</section>`;
+    };
+    const penalties = `<section class="card"><h3>Penalty options <span class="sub">${x.penalties.length} groups</span></h3>
+      <div class="table-scroll"><table class="roster keep-cols sticky-first penalty-table"><thead><tr><th>Penalty</th><th class="num">OC levels</th><th>Effect</th></tr></thead><tbody>
+      ${x.penalties.flatMap((g) => g.tiers.map((t, i) => `<tr class="${i === 0 ? 'group-start' : ''}">
+        <td>${esc(t.name)}${t.fixed ? ' <span class="tag">FIXED</span>' : ''}${g.infinite ? ' <span class="tag">REPEATABLE</span>' : ''}</td>
+        <td class="num">+${t.level}</td><td>${esc(t.description)}</td></tr>`)).join('')}
+      </tbody></table></div>
+      <p class="key note">Penalties are grouped by type (line between groups), tiers in order. FIXED penalties are always on; REPEATABLE ones can be taken again. Each tier adds its OC levels.</p></section>`;
+    const levels = `<section class="card"><h3>OC levels <span class="sub">${x.levels.length}</span></h3>
+      <details class="waves-toggle"><summary>Show all levels</summary>
+      <div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th class="num">OC</th><th class="num">Enemy Lv +</th><th class="num">Battle power</th><th>Rewards</th></tr></thead><tbody>
+      ${x.levels.map((l) => `<tr><td class="num">${l.level}</td><td class="num">${fmtNum(l.enemyLv)}</td><td class="num">${fmtShort(l.power)}</td><td class="obtain">${l.reward ? rewardList(l.reward) : '—'}</td></tr>`).join('')}
+      </tbody></table></div></details>
+      <p class="key note">Enemy Lv + is added to the battle's base level (inferred). Battle power is the recommended power at that OC level.
+        Synchro Device reward boosts are on the <a href="#/progression/simulation">Simulation Room rewards</a> page.</p></section>`;
+    $('#reader').innerHTML = head([x.kindLabel, x.group], esc(x.boss.name),
+      'Simulation Room Overclock season: the stage pool its runs draw from, the OC levels and the penalty options.', badges) +
+      `<div class="stage-body">${x.pools.map(pool).join('')}${levels}${penalties}</div>`;
   }
 
   function museumPage() {

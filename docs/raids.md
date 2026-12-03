@@ -20,9 +20,10 @@ Open `#/raids`. The landing page is a grid of boss cards with art:
 - the 8 newest Solo Raid seasons;
 - links to every Union and Solo Raid season;
 - Interception (Normal, Special, Anomalous) bosses;
+- the 4 newest Simulation Room Overclock seasons, plus a link to all of them;
 - Solo Raid Museum bosses by hall.
 
-`#/raids/union` and `#/raids/solo` list every season. On a desktop the left sidebar does the same job, with four tabs (Union Raid, Solo Raid, Interception, Solo Raid Museum) and a filter box.
+`#/raids/union`, `#/raids/solo` and `#/raids/overclock` list every season. On a desktop the left sidebar does the same job, with five tabs (Union Raid, Solo Raid, Interception, Overclock, Solo Raid Museum) and a filter box.
 
 Boss pages:
 
@@ -30,6 +31,7 @@ Boss pages:
 |---|---|---|
 | Union / Solo Raid boss | `#/raid/union/<season id>/<boss>` | One card per difficulty (Normal, Hard, Trial). Each card has a tier table (level, target HP/ATK/DEF, rewards), HP stages if any, the enemy roster and the waves. |
 | Interception boss | `#/raid/intercept/<tier>-<id>` | Battle field info, HP stages with damage rewards and bonus drops, enemy roster and waves, damage reward tables. |
+| Overclock season | `#/raid/overclock/oc-<season id>` | The season's stage pools (Boss and Special battles with roster and waves; Elite and Normal battles as lists), OC levels and penalty options. Old `#/progression/simulation/season/<id>` links redirect here. |
 | Museum boss | `#/raid/museum/museum-<id>` | One card per mode (Challenge, No Limit): HP stages, roster, waves, missions with ranking points and rewards, plus a link to the original Solo Raid season. |
 
 Value formatting: large numbers are shortened (`35.84M`, `1.12B`); hover over one to see the exact value. `∞` means "no upper limit". Box rewards have a **Contents** toggle that lists what the box can contain.
@@ -206,7 +208,72 @@ The date fields are stored as `{s, e, c}` big-number objects; **[inferred]** the
 
 ---
 
-## 7. Boss parts
+## 7. Simulation Room Overclock
+
+Overclock is the hardest Simulation Room mode. Each run uses one season's penalty options, which raise the **OC level**, and draws its battles from that season's **stage pool**. This used to be in the Progression section and moved here. The Overclock *rewards* with Synchro Device boosts are still on Progression's Simulation Room page.
+
+**Seasons:** `SimulationRoomOcSeasonTable`, 13 rows in StaticData 588579.
+- Fields: `id`, `season_name_localkey`, `main_season`, `overclock_level_group`, `option_group_id`.
+- Ids 1–2 are "Beta Season 1/2" (`main_season: false`). Ids 3–13 are "Season 1"–"Season 11", so the season id is not the season number: Season 11 is id 13.
+- The data has no season start or end dates.
+
+**Stage pool [data]:** `SimulationRoomBattleEventTable` rows with `use_oc_mode = true`, joined by `use_season_id` = the season id.
+
+| Field | Meaning |
+|---|---|
+| `event_type` | `BossBattle`, `SpecialBattle`, `EliteBattle` or `NormalBattle` (shown as Boss, Special, Elite, Normal) |
+| `spot_id` | Battle stage id (§2.2). Its first target is the battle's name on the page. |
+| `weight` | Pick weight in the pool. Elite rows are 5000; every other row is 10000. **[inferred]** Relative chance of being picked. |
+| `battle_event_group` | 0 for most rows. A season-specific group id (101…113) on 42 rows: 20 Normal, 20 Elite, 1 Boss, 1 Special. Most of them repeat a battle already in the pool. Shown in the "Group" column. **[inferred]** A separate fixed or featured set; the data doesn't say what it is for. |
+| `difficulty_condition_value`, `chapter_condition_value` | Always 5 and 3: Overclock battles only happen in difficulty 5, chapter 3 (the chapter with `SimulationRoomChapterTable.overclock_active = true`). |
+| `monster_stage_lv` | 2 or 3, with `scaling_type: DataRef`. **[inferred]** Placeholder levels; the real level comes from the scaling table below. |
+| `is_use_quick_battle`, `standard_battle_power`, `stage_stat_increase_group_id` | Not shown. |
+
+Each main season has 252 battles:
+- 6 Boss, each a version of the season's boss;
+- 6 Special;
+- 120 Elite;
+- 120 Normal.
+
+Beta Season 1 has 204: 18 Boss, 6 Special, 90 Elite and 90 Normal.
+
+Every target name ends in an area code (H.S.T.A., P.S.I.D., A.N.M.I., Z.E.U.S., D.M.T.R.). The page shows it as "Area". For example, Season 11's boss is Heavy Metal, in all five areas. The pools change between seasons.
+
+**Enemy level [derived, partly inferred]:**
+- **Base level:** `SimulationRoomLevelScalingTable`, the row with the battle's `event_type` and difficulty 5 / chapter 3.
+  - `base_monster_level`: Normal 181, Elite 199, Boss and Special 211.
+  - `improvement_monster_level`: +1 for Normal and Elite. **[inferred]** Added per stage within the run.
+- **OC bonus:** **[inferred]** `SimulationRoomOcLevelTable.monster_level_up` at the run's OC level is added on top.
+- **What the page shows:** Boss and Special rosters use stats at the base level (211). Stats at a given OC level would be `base + monster_level_up` fed into the formula in §2.1. The page doesn't compute those.
+
+**OC levels:** `SimulationRoomOcLevelTable` rows where `group_id` = the season's `overclock_level_group`.
+- Fields: `overclock_level`, `monster_level_up`, `battle_power` (recommended power), `color` and `reward_id`.
+- Seasons up to Season 2 have 50 levels; later ones have 51.
+- Only OC 1–25 have rewards.
+
+**Penalties:**
+- `SimulationRoomOcOptionGroupTable`: rows where `season_group` = the season's `option_group_id`, ordered by `group_order`. `infinite_option` is shown as REPEATABLE.
+- `SimulationRoomOcOptionTable`: the tiers of each group (`group_id`). Fields: `option_overclock_level` (OC levels added), `fix_option` (shown as FIXED), and the name and description text.
+
+---
+
+## 8. Co-op (Cooperation) schedule: not in the data
+
+The Co-op rotation (for example Crystal Chamber Dec 4–7 and Kraken Dec 18–21, from the patch notes) **is not in the tables**:
+- `EventManagerTable` has 114 `CooperationEvent` rows, ids 10001–100103 (see `CooperationEventTable`). Every one, like all 1036 rows in the table, has `schedule_type: "Once"` and `schedule_value: "0"`. No table holds their dates.
+- **[inferred]** The dates come from the server at run time.
+
+What the tables do hold:
+- `CooperationEventTable`: one row per Co-op event (`event_id` → `EventManagerTable`). `contents_type` is always `MultiRaid`, and `contents_value` points to a `MultiRaidTable` row (boss level, player count, `spot_id`, HP-stage and reward groups).
+- `CooperationEventDailyTable`: per-day buffs.
+- `EventFieldCooperationTable`: boss name and art.
+- `CooperationEventReportTable`: AFK report rules.
+
+The page doesn't list Co-op bosses yet.
+
+---
+
+## 9. Boss parts
 
 `MonsterPartsTable` (724 rows) defines breakable parts per `monster_model_id`. Its fields include `parts_type`, `hp_ratio`, `defence_ratio`, `damage_hp_ratio`, `visible_hp`, `linked_parts_id`, `destroy_after_anim` and the per-element `*_resist_ratio` fields. The ratios are in basis points.
 
@@ -214,8 +281,10 @@ The date fields are stored as `{s, e, c}` big-number objects; **[inferred]** the
 
 ---
 
-## 8. Known data quirks
+## 10. Known data quirks
 
+- **Overclock season ids** are not season numbers: id 13 is "Season 11", and ids 1–2 are betas. Page links use the id (`oc-13`).
+- **Overclock Boss pools** usually have 5 area versions plus one `battle_event_group` row that repeats one of them (e.g. Season 11's group row repeats Heavy Metal D.M.T.R.).
 - **Solo Raid seasons 19 and 20** (manager ids 1000019 and 1000020) point at the same `monster_preset` (10019). The page therefore shows the same boss for both. From season 20 on, the preset group number is one lower than the season number (Season 44 → preset 10043).
 - **Union Raid row counts vary by era.** Season 1 has 35 rows, seasons 2–23 have 50, season 24 has 100, seasons 25–28 have 65, and seasons 29–46 have 66. Those last 66 are 50 Normal + 15 Hard + 1 Trial.
 - **Union Trial rows** are `difficulty_type = Hard` with `is_trial = true`. Only 18 rows exist, and the page treats them as their own "Trial" difficulty.

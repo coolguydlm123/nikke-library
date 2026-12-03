@@ -13,13 +13,13 @@ You can read it without the code or the conversation that built it. Everything h
 
 ## Pages and how to use them
 
-The landing page `#/progression` has cards for every page and for every Overclock season. The sidebar has the same links.
+The landing page `#/progression` has a card for every page, plus a link to the Overclock seasons. The sidebar has the same links. Overclock season pages (penalties, OC levels, stage pools) moved to the Raids section (`#/raids/overclock`); see `raids.md`. The Overclock rewards with Synchro Device boosts stay on the Simulation Room page.
 
 | Page | Address | What it shows |
 |---|---|---|
 | Outpost | `#/progression/outpost` | Outpost Defense passive income for a chosen outpost level, resource case values, and a table of every outpost level |
 | Simulation Room | `#/progression/simulation` | Clear rewards per difficulty and chapter, Overclock rewards per OC level, and Synchro Device boosts you can switch on |
-| Overclock season | `#/progression/simulation/season/<id>` | That season's penalty options and how many OC levels each adds |
+| Overclock season (moved) | `#/progression/simulation/season/<id>` | Old link: redirects to the Raids page `#/raid/overclock/oc-<id>` |
 | Level-up cost | `#/progression/levels` | A from/to cost calculator, Synchro Device cost tiers, and the character levels that cost Core Dust |
 
 Your choices are remembered in the browser's local storage:
@@ -55,7 +55,7 @@ Your choices are remembered in the browser's local storage:
 
 ### Overclock season pages
 
-Each season page lists its penalties grouped by type (a line separates groups), with each tier's added OC levels and its effect text. FIXED and REPEATABLE are tags from the data (see below).
+These pages are now in the Raids section (`#/raid/overclock/oc-<id>`). They list the season's penalties as before, plus its OC levels and stage pools; see `raids.md`. The field notes below still describe the data.
 
 ### Level-up cost page
 
@@ -164,18 +164,18 @@ The page shows each chapter's `reward_id` contents (from `RewardTable.rewards[]`
 
 Overclock is the harder mode after the top chapter. Players take penalty options, and each one raises the **OC level**. Higher OC levels are harder.
 
-**Seasons:** `SimulationRoomOcSeasonTable`, ids 1–12.
+**Seasons:** `SimulationRoomOcSeasonTable`, ids 1–13 (StaticData 588579).
 
 | Field | Meaning |
 |---|---|
-| `season_name_localkey` | Season name. Ids 1–2 are "Beta Season 1/2"; ids 3–12 are "Season 1"–"Season 10" (so season id ≠ season number) |
+| `season_name_localkey` | Season name. Ids 1–2 are "Beta Season 1/2"; ids 3–13 are "Season 1"–"Season 11" (so season id ≠ season number) |
 | `main_season` | False for the two beta seasons |
 | `overclock_level_group` | Which `SimulationRoomOcLevelTable` group the season uses |
 | `option_group_id` | Which penalty set the season uses |
 
 **OC levels:** `SimulationRoomOcLevelTable`.
 - `group_id`, `overclock_level`, `monster_level_up` (enemy level increase), `battle_power`, `color`, `reward_id`.
-- The early groups have 50 levels; the groups for ids 5–12 have 51.
+- The early groups have 50 levels; the groups for ids 5–13 have 51.
 
 **Penalties:** `SimulationRoomOcOptionGroupTable` and `SimulationRoomOcOptionTable`.
 

@@ -6,7 +6,6 @@ const Progression = (() => {
     level: store.get('progOutpostLevel', 800),
     lessons: new Set(store.get('progLessons', [])),
     caseHours: store.get('progCaseHours', 24), allStep: store.get('progAllStep', 1), // all-levels table
-    simSeason: null, // Overclock season shown (null = the rewards view)
     boosts: new Set(store.get('progBoosts', [])), // BoostManager ids toggled on
     from: store.get('progFrom', 1), to: store.get('progTo', 200),
   };
@@ -39,9 +38,8 @@ const Progression = (() => {
       ${TABS.map(([id, label]) => link(`#/progression/${id}`, label, '', p.page === id)).join('')}</details>`;
     if (p.page === 'simulation' && p.simulation) {
       html += `<details class="group" open><summary>Simulation Room</summary>
-        ${link('#/progression/simulation', 'Rewards', '', p.simSeason == null)}</details>
-        <details class="group" open><summary>Overclock seasons</summary>
-        ${p.simulation.overclock.map((s) => link(`#/progression/simulation/season/${s.id}`, esc(s.name), `${s.penalties.length} penalties`, p.simSeason === s.id)).join('')}</details>`;
+        ${link('#/progression/simulation', 'Rewards', '', true)}
+        ${link('#/raids/overclock', 'Overclock seasons →', 'Raids', false)}</details>`;
     }
     $('#tree').innerHTML = html;
   }
@@ -49,8 +47,9 @@ const Progression = (() => {
   async function route() {
     const m = location.hash.match(/^#\/progression\/(\w+)/);
     p.page = m && TABS.some(([id]) => id === m[1]) ? m[1] : 'hub';
+    // Overclock seasons moved to Raids; keep old links working.
     const season = location.hash.match(/^#\/progression\/simulation\/season\/(\d+)/);
-    p.simSeason = season ? Number(season[1]) : null;
+    if (season) { location.replace(`#/raid/overclock/oc-${season[1]}`); return; }
     if (['simulation', 'hub'].includes(p.page) && !p.simulation) p.simulation = await (await apiFetch('/api/progression/simulation')).json();
     if (['levels', 'hub'].includes(p.page) && !p.levels) p.levels = await (await apiFetch('/api/progression/levels')).json();
     renderTabs();
@@ -72,12 +71,7 @@ const Progression = (() => {
           { href: '#/progression/simulation', title: 'Simulation Room', n: `${s.difficulties.length} difficulties`, text: `Clear rewards and ${s.overclockRewards.length} Overclock reward levels, with Synchro Device boosts.` },
           { href: '#/progression/levels', title: 'Level-up cost', n: `${fmtNum(p.levels.length + 1)} levels`, text: `Calculator, character levels 1–200 and ${fmtNum(synchro.length)} Synchro Device enhancement levels.` },
         ] },
-        { title: 'Overclock seasons', cards: s.overclock.map((o) => ({
-          href: `#/progression/simulation/season/${o.id}`,
-          title: o.name,
-          n: `${o.penalties.length} penalties`,
-          text: `${o.levels} OC levels${o.main ? '' : ' · beta'}`,
-        })) },
+        { cards: [{ href: '#/raids/overclock', title: 'Overclock seasons', text: 'Penalties, OC levels and stage pools of every season, in the Raids section.' }] },
       ],
     });
     $('#reader').scrollTop = 0;
@@ -270,7 +264,6 @@ const Progression = (() => {
   }
 
   function simulationPage() {
-    if (p.simSeason != null) return seasonPage();
     const s = p.simulation;
     const ocBoosts = s.boosts.filter((b) => b.overclock);
     const clearRows = s.difficulties.flatMap((d) => d.chapters.map((c) => ({
@@ -302,21 +295,6 @@ const Progression = (() => {
       store.set('progBoosts', [...p.boosts]);
       const y = $('#reader').scrollTop; simulationPage(); $('#reader').scrollTop = y;
     });
-  }
-
-  // An Overclock season: its penalty groups, each with its tiers (I/II/III).
-  function seasonPage() {
-    const season = p.simulation.overclock.find((s) => s.id === p.simSeason);
-    if (!season) { $('#reader').innerHTML = '<div class="error">Season not found.</div>'; return; }
-    $('#reader').innerHTML = head(['Progression', 'Simulation Room'], esc(season.name),
-      `${season.penalties.length} penalty groups${season.main ? '' : ' · beta season'}. Each tier adds Overclock levels.`) + `
-      <div class="stage-body"><section class="card">
-        <div class="table-scroll"><table class="roster keep-cols sticky-first penalty-table"><thead><tr><th>Penalty</th><th class="num">OC levels</th><th>Effect</th></tr></thead><tbody>
-        ${season.penalties.flatMap((g) => g.tiers.map((t, i) => `<tr class="${i === 0 ? 'group-start' : ''}">
-          <td>${esc(t.name)}${t.fixed ? ' <span class="tag">FIXED</span>' : ''}${g.infinite ? ' <span class="tag">REPEATABLE</span>' : ''}</td>
-          <td class="num">+${t.level}</td><td>${esc(t.description)}</td></tr>`)).join('')}
-        </tbody></table></div>
-        <p class="key note">Penalties are grouped by type (line between groups), tiers in order. FIXED penalties are always on; REPEATABLE ones can be taken again.</p></section></div>`;
   }
 
   // ---------- Level-up cost ----------

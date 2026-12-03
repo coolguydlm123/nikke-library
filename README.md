@@ -1,7 +1,7 @@
 # Nikke Library
 
 A browser for datamined GODDESS OF VICTORY: NIKKE data: stories, campaign and tower stages,
-raids, characters (with a CP calculator), minigames, progression and the jukebox.
+raids (including Simulation Room Overclock seasons), characters (with a CP calculator), minigames, progression and the jukebox.
 
 **Live site:** https://coolguydlm123.github.io/nikke-library/
 
@@ -46,6 +46,7 @@ Every section follows the same layout so a lot of information fits on one screen
 
 - **Section landing page (hub):** when nothing is picked yet, show `hubHtml({ title, text, groups })` from `public/app.js` (the home page uses it too): cards for the section's main areas, with counts and an optional icon/cover, so the section is usable on a phone without opening the sidebar.
 - **Page:** `head` block (`.scene-head`: crumb, `.scene-title`, one-line description), then `.stage-body` with `.card` sections, each with an `<h3>` title.
+- **Moving a page to another section:** keep its old address working. The old section's `route()` matches the old hash and calls `location.replace()` with the new one (example: `#/progression/simulation/season/<id>` → `#/raid/overclock/oc-<id>`).
 - **Short key/value lists:** `<dl class="facts">`.
 - **Anything with more than ~4 rows or 2 columns:** a table, always `<div class="table-scroll"><table class="roster keep-cols">`.
   - Number columns get `class="num"` on both `th` and `td`.
