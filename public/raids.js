@@ -309,6 +309,10 @@ const Raids = (() => {
   // Raid Rush: the season page (Rush Point rewards, union ranking, trophies) or one boss.
   // Step rewards as a grid: a row per step, a column per distinct item (amount in the cell),
   // and a total row, so the same item can be read down one column.
+  // "Pick one" select box contents, as an expandable list.
+  const pickList = (item) => (item.pick?.length ? `<details class="rr-pick"><summary>Pick 1 of ${item.pick.length}</summary><ul>${item.pick.map((o) =>
+    `<li>${esc(o.name)}${o.amount > 1 ? ` ×${fmtNum(o.amount)}` : ''}${o.note ? ` <span class="key">· ${esc(o.note)}</span>` : ''}</li>`).join('')}</ul></details>` : '');
+
   function rewardGrid(steps, pt) {
     const cols = new Map();
     for (const s of steps) {
@@ -323,7 +327,7 @@ const Raids = (() => {
     }
     const c = [...cols.entries()];
     return `<div class="table-scroll"><table class="roster keep-cols sticky-first reward-grid"><thead><tr><th class="num">Step</th><th class="num">${esc(pt)}</th>
-      ${c.map(([, { item }]) => `<th class="num">${rewardIcon(item)}<div>${esc(item.name)}</div>${boxToggle(item)}</th>`).join('')}</tr></thead><tbody>
+      ${c.map(([, { item }]) => `<th class="num">${rewardIcon(item)}<div>${esc(item.name)}</div>${boxToggle(item)}${pickList(item)}</th>`).join('')}</tr></thead><tbody>
       ${steps.map((s) => `<tr class="${s.highlight ? 'is-target' : ''}"><td class="num">${s.step}</td><td class="num">${fmtNum(s.point)}</td>
         ${c.map(([k]) => `<td class="num">${s._cells.has(k) ? fmtNum(s._cells.get(k)) : ''}</td>`).join('')}</tr>`).join('')}
       <tr><th class="num">Total</th><td></td>${c.map(([, v]) => `<th class="num">${fmtNum(v.total)}</th>`).join('')}</tr>
