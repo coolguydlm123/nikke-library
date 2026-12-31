@@ -307,10 +307,39 @@ const Raids = (() => {
   }
 
   // Raid Rush: the season page (Rush Point rewards, union ranking, trophies) or one boss.
+  // Step rewards as a grid: a row per step, a column per distinct item (amount in the cell),
+  // and a total row, so the same item can be read down one column.
+  function rewardGrid(steps, pt) {
+    const cols = new Map();
+    for (const s of steps) {
+      const items = [...(s.reward?.userExp ? [{ type: 'Exp', id: 0, name: 'Commander EXP', amount: s.reward.userExp, chance: 100 }] : []), ...(s.reward?.items || [])];
+      s._cells = new Map();
+      for (const i of items) {
+        const k = `${i.type}:${i.id}`;
+        if (!cols.has(k)) cols.set(k, { item: i, total: 0 });
+        s._cells.set(k, (s._cells.get(k) || 0) + i.amount);
+        cols.get(k).total += i.amount;
+      }
+    }
+    const c = [...cols.entries()];
+    return `<div class="table-scroll"><table class="roster keep-cols sticky-first reward-grid"><thead><tr><th class="num">Step</th><th class="num">${esc(pt)}</th>
+      ${c.map(([, { item }]) => `<th class="num">${rewardIcon(item)}<div>${esc(item.name)}</div>${boxToggle(item)}</th>`).join('')}</tr></thead><tbody>
+      ${steps.map((s) => `<tr class="${s.highlight ? 'is-target' : ''}"><td class="num">${s.step}</td><td class="num">${fmtNum(s.point)}</td>
+        ${c.map(([k]) => `<td class="num">${s._cells.has(k) ? fmtNum(s._cells.get(k)) : ''}</td>`).join('')}</tr>`).join('')}
+      <tr><th class="num">Total</th><td></td>${c.map(([, v]) => `<th class="num">${fmtNum(v.total)}</th>`).join('')}</tr>
+      </tbody></table></div>`;
+  }
+
   function raidRushPage() {
     const x = r.current;
-    const trophyTable = (grades) => `<div class="table-scroll"><table class="roster keep-cols"><thead><tr><th>Trophy</th><th>Name</th><th class="num">Rush Points</th></tr></thead><tbody>
-      ${grades.map((g) => `<tr><td>${esc(g.grade)}</td><td>${esc(g.name || '—')}</td><td class="num">${g.point != null ? fmtNum(g.point) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+    // Estimate only: assumes points grow linearly with damage, Ref A damage = Ref B points
+    // (the only per-boss scale in the data; not confirmed by the game text yet).
+    const perPoint = (b) => (b.refA && b.refB ? b.refA / b.refB : null);
+    const estNote = 'Estimate, not confirmed: assumes Rush Points grow in a straight line with damage, with Ref A damage = Ref B points (damage per point = Ref A ÷ Ref B). The game text that explains Rush Points is not in the data yet.';
+    const trophyTable = (grades, dmgPerPoint) => `<div class="table-scroll"><table class="roster keep-cols"><thead><tr><th>Trophy</th><th>Name</th><th class="num">Rush Points</th>
+      ${dmgPerPoint ? '<th class="num">Damage on this boss (est.)</th>' : ''}</tr></thead><tbody>
+      ${grades.map((g) => `<tr><td>${esc(g.grade)}</td><td>${esc(g.name || '—')}</td><td class="num">${g.point != null ? fmtNum(g.point) : '—'}</td>
+        ${dmgPerPoint ? `<td class="num">${g.point ? fmtShort(g.point * dmgPerPoint) : '—'}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
     if (x.type === 'season') {
       const pt = x.point?.name || 'Rush Points';
       $('#reader').innerHTML = head([x.kindLabel], esc(x.boss.name), x.point?.description || `${x.bosses.length} past Solo Raid bosses at a fixed level. Score ${pt} for rewards, union ranking and trophies.`,
@@ -318,16 +347,15 @@ const Raids = (() => {
         <div class="stage-body">
           <section class="card"><h3>Bosses <span class="sub">${x.bosses.length}</span></h3>
             <div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th>Boss</th><th>Element</th><th class="num">Lv</th><th>From</th>
-              <th class="num">Ref A</th><th class="num">Ref B</th></tr></thead><tbody>
+              <th class="num">Ref A</th><th class="num">Ref B</th><th class="num">Dmg / point (est.)</th></tr></thead><tbody>
             ${x.bosses.map((b) => `<tr><td><div class="roster-name">${b.art ? `<img class="roster-art" src="img/icons-monster/${esc(b.art.toLowerCase())}.webp" alt="" loading="lazy" onerror="this.remove()">` : ''}<a href="${href('raidrush', b.key)}">${esc(b.name)}</a></div></td>
               <td>${esc(b.element)}</td><td class="num">${b.lvMin}</td><td>${b.soloSeason ? `Solo Raid S${b.soloSeason}` : '—'}</td>
-              <td class="num">${fmtShort(b.refA)}</td><td class="num">${fmtNum(b.refB)}</td></tr>`).join('')}
+              <td class="num">${fmtShort(b.refA)}</td><td class="num">${fmtNum(b.refB)}</td><td class="num">${fmtShort(perPoint(b))}</td></tr>`).join('')}
             </tbody></table></div>
-            <p class="key note">Ref A and Ref B are unnamed per-boss columns (field_17, field_18 of RaidRushBattlePresetTable); their meaning is not known yet. Ref A falls as Ref B rises (their product stays near 2.3–2.5 trillion).</p></section>
+            <p class="key note">Ref A and Ref B are unnamed per-boss columns (field_17, field_18 of RaidRushBattlePresetTable). Ref A falls as Ref B rises (their product stays near 2.3–2.5 trillion). ${estNote}</p></section>
           <section class="card"><h3>${esc(pt)} rewards <span class="sub">${x.achievements.length} steps</span></h3>
-            <div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th class="num">Step</th><th class="num">${esc(pt)}</th><th>Rewards</th></tr></thead><tbody>
-            ${x.achievements.map((a) => `<tr class="${a.highlight ? 'is-target' : ''}"><td class="num">${a.step}</td><td class="num">${fmtNum(a.point)}</td><td class="obtain">${rewardList(a.reward)}</td></tr>`).join('')}
-            </tbody></table></div><p class="key note">Highlighted rows are flagged as featured steps in the data.</p></section>
+            ${rewardGrid(x.achievements, pt)}
+            <p class="key note">One column per item, in the order items first appear; the last row adds up every step. Highlighted rows are flagged as featured steps in the data. Box contents open from the column header.</p></section>
           <section class="card"><h3>Union ranking <span class="sub">${x.ranks.length} tiers</span></h3>
             <div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th class="num">Tier</th><th>Placement</th><th class="num">Emblem</th><th>Rewards</th></tr></thead><tbody>
             ${x.ranks.map((k) => `<tr><td class="num">${k.tier}</td><td>${k.byRank ? (k.from === k.to ? `Rank ${k.from}` : `Rank ${k.from}–${k.to}`) : `Top ${fmtPct(k.from, 0)}–${fmtPct(k.to, 0)}`}</td>
@@ -339,6 +367,7 @@ const Raids = (() => {
       return;
     }
     const sr = x.soloRaid;
+    const dpp = perPoint(x);
     const badges = [badge(`Lv ${x.lv}`), x.characterLv ? badge(`Nikke Lv ${x.characterLv}`) : '', badge(esc(x.element)),
       sr ? `<a class="badge link-badge" href="${href('solo', sr.boss, sr.season)}">From Solo Raid Season ${sr.number} →</a>` : '',
       `<a class="badge link-badge" href="${href('raidrush', `season-${x.season}`)}">Season rewards →</a>`].join('');
@@ -346,9 +375,28 @@ const Raids = (() => {
       <div class="stage-body">
         ${x.hpStages ? `<section class="card"><h3>HP stages <span class="sub">${x.hpStages.length}</span></h3>${hpStagesTable(x.hpStages)}${hpNote(false)}</section>` : ''}
         ${Stages.battleCards(x.battle, x.lv)}
-        ${x.trophies.length ? `<section class="card"><h3>${esc(x.element)} trophies</h3>${trophyTable(x.trophies)}
-          <p class="key note">Trophies are per element; all ${esc(x.element)} bosses of the season share them.</p></section>` : ''}
+        ${dpp ? `<section class="card"><h3>Rush Points <span class="sub">estimate</span></h3>
+          <dl class="facts"><dt>Damage per point</dt><dd>${fmtShort(dpp)}</dd><dt>Ref A / Ref B</dt><dd>${fmtShort(x.refA)} damage = ${fmtNum(x.refB)} points</dd></dl>
+          <div class="cp-grid"><label>Damage <input type="text" id="rr-dmg" inputmode="decimal" placeholder="e.g. 30B" value="${esc(store.get('rrDmg', ''))}"></label>
+            <label>Points <input type="text" id="rr-pts" inputmode="decimal" placeholder="e.g. 100"></label></div>
+          <div class="table-scroll"><table class="roster keep-cols"><thead><tr><th class="num">Rush Points</th><th class="num">Damage (est.)</th></tr></thead><tbody>
+            ${[1, 10, 25, 100, x.refB].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b).map((p) => `<tr><td class="num">${fmtNum(p)}</td><td class="num">${fmtShort(p * dpp)}</td></tr>`).join('')}
+          </tbody></table></div>
+          <p class="key note">Type a damage (30B, 2.5T, 800M…) to get points, or points to get damage. ${estNote}</p></section>` : ''}
+        ${x.trophies.length ? `<section class="card"><h3>${esc(x.element)} trophies</h3>${trophyTable(x.trophies, dpp)}
+          <p class="key note">Trophies are per element; all ${esc(x.element)} bosses of the season share them. "Damage on this boss" is the damage needed if all the points came from this boss (estimate).</p></section>` : ''}
       </div>`;
+    if (!dpp) return;
+    // Calculator: damage ⇄ points with K/M/B/T suffixes.
+    const parse = (s) => {
+      const m = String(s).trim().replace(/,/g, '').match(/^([\d.]+)\s*([kmbt]?)$/i);
+      return m ? Number(m[1]) * ({ '': 1, k: 1e3, m: 1e6, b: 1e9, t: 1e12 })[m[2].toLowerCase()] : null;
+    };
+    const dmg = $('#rr-dmg'), pts = $('#rr-pts');
+    const fromDmg = () => { const d = parse(dmg.value); pts.value = d != null ? +(d / dpp).toFixed(2) : ''; store.set('rrDmg', dmg.value); };
+    dmg.oninput = fromDmg;
+    pts.oninput = () => { const p = parse(pts.value); dmg.value = p != null ? fmtShort(p * dpp).replace(/<[^>]+>/g, '') : ''; };
+    if (dmg.value) fromDmg();
   }
 
   function museumPage() {

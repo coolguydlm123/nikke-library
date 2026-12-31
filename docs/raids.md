@@ -301,6 +301,11 @@ Raid Rush is a year-end mode that replays past Solo Raid bosses at a fixed level
 | field_16 | mayhem_image | `mayhem_mi_<boss>`, an event art name. Not downloaded. |
 | field_17, field_18 | ref_a, ref_b | **Unknown.** ref_a is 31–61 billion and ref_b 37–79. One falls as the other rises: ref_a × ref_b ≈ 2.3–2.5 × 10¹². Shown raw as "Ref A/B". |
 
+**Damage per point (estimate on the page):**
+- The pages assume Rush Points grow in a straight line with damage, with "Ref A damage = Ref B points". So damage per point = Ref A ÷ Ref B, for example 398M for Only One and 1.29B for Ultra.
+- Using that, each boss page shows a damage ⇄ points calculator and the damage each trophy would need if all its points came from that boss.
+- **Not confirmed.** The game text that explains Rush Points isn't in the data yet. Trophy thresholds may also count points from several bosses or runs.
+
 Same-name bosses exist: Altruia appears as both Electric (Z.E.U.S.) and Water (P.S.I.D.). The page labels each boss with its element.
 
 **`RaidRushBattleAchievementRewardTable`**: 22 rows.

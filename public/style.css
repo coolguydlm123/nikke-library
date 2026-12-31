@@ -886,3 +886,8 @@ body.at-home .sidebar { display: none; }
 .cg-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); }
 .cg-item:hover .cg-img { border-color: var(--accent); }
 @media (max-width: 760px) { .cg-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* Raids: step rewards as an item grid (one column per item), names wrap in narrow headers. */
+.reward-grid thead th { white-space: normal; min-width: 64px; max-width: 104px; vertical-align: bottom; font-size: 12px; line-height: 1.25; }
+.reward-grid thead th .reward-icon { display: block; margin: 0 0 2px auto; width: 28px; height: 28px; }
+.reward-grid tbody tr:last-child { border-top: 2px solid var(--border); }
