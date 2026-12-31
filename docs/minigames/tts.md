@@ -1,6 +1,6 @@
 # Tracing the Stars
 
-Tracing the Stars (TTS) is NIKKE's rhythm minigame: you play songs (82 listed songs in 7 albums) to help the idol group T.T. STAR practise. Each song has four difficulties (Casual, Normal, Hard, Expert). Scores earn a grade (S+ to F) and a rating; missions give BGM tracks, titles and other rewards, and cosmetic skins change the stage, characters and notes.
+Tracing the Stars (TTS) is NIKKE's rhythm minigame: you play songs (92 listed songs in 8 albums) to help the idol group T.T. STAR practise. Each song has four difficulties (Casual, Normal, Hard, Expert). Scores earn a grade (S+ to F) and a rating; missions give BGM tracks, titles and other rewards, and cosmetic skins change the stage, characters and notes.
 
 Source: `lib/minigames.js` in the Nikke Library reads the `EventTTS*` tables in `D:\Nikke Datamine\mpkparser\jsons`. Facts below come from that code and data.
 
@@ -51,102 +51,113 @@ From `EventTTSSongGroupManagerTable` (`name_locale`, `release_date`, `group_imag
 
 | Album | Songs | Release | Access |
 |---|---|---|---|
-| TRACING THE STARS | 28 | launch | included |
+| TRACING THE STARS | 29 | launch | included |
 | T.T.S. EXTENSION PACK V.1 | 9 | 2026-05-14 | paid pack |
 | T.T.S. SUMMER PACK V.1 | 9 | 2026-07-02 | paid pack |
 | T.T.S. EXTENSION PACK V.2 | 9 | 2026-08-13 | paid pack |
 | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 9 | 2026-10-08 | paid pack |
 | T.T.S. STELLAR BLADE PACK V.1 | 9 | 2026-10-28 | paid pack |
 | T.T.S. STELLAR BLADE PACK V.2 | 9 | 2026-10-28 | paid pack |
+| T.T.S. EXTENSION PACK V.3 | 9 | 2026-12-31 | paid pack |
 
 ## Songs
 
-| Song | Artist | Album | Casual (lv / ratio) | Normal (lv / ratio) | Hard (lv / ratio) | Expert (lv / ratio) | Unlock |
-|---|---|---|---|---|---|---|---|
-| Be My Star | T.T. STAR | TRACING THE STARS | 2 / 20 | 5 / 50 | 10 / 100 | 15 / 150 | start |
-| All Eyes On Me | T.T. STAR | TRACING THE STARS | 3 / 30 | 7 / 70 | 11 / 110 | 16 / 160 | start |
-| Accelerate | T.T. STAR | TRACING THE STARS | 3 / 30 | 7 / 70 | 10 / 100 | 13 / 130 | start |
-| Clickbait | T.T. STAR | TRACING THE STARS | 2 / 20 | 6 / 60 | 9 / 90 | 13 / 130 | start |
-| Satellites | NieN (feat. AmaLee) | TRACING THE STARS | 1 / 10 | 5 / 50 | 7 / 70 | 11 / 110 | start |
-| THE REDHOOD | Djerv, Cosmograph, NieN | TRACING THE STARS | 2 / 20 | 7 / 70 | 12 / 120 | 16 / 160 | start |
-| The Clarion Call | Cosmograph (feat. Pernelle) | TRACING THE STARS | 3 / 30 | 8 / 80 | 11 / 110 | 14 / 140 | start |
-| Unbreakable | Cosmograph (feat. Yurisa) | TRACING THE STARS | 3 / 30 | 8 / 80 | 11 / 110 | 15 / 150 | start |
-| Unbreakable Sphere | Cosmograph (feat. Sunnie) | TRACING THE STARS | 2 / 20 | 5 / 50 | 9 / 90 | 14 / 140 | start |
-| WE RISE | Cosmograph, NieN, OYHN | TRACING THE STARS | 3 / 30 | 5 / 50 | 9 / 90 | 13 / 130 | after 4 plays |
-| Artificial Shangri-La | Cosmograph | TRACING THE STARS | 2 / 20 | 6 / 60 | 10 / 100 | 14 / 140 | start |
-| Take My Money!! | Cosmograph | TRACING THE STARS | 1 / 10 | 5 / 50 | 9 / 90 | 14 / 140 | start |
-| Apricot | Kagi | TRACING THE STARS | 4 / 40 | 7 / 70 | 12 / 120 | 17 / 170 | start |
-| Afterglow | Cosmograph | TRACING THE STARS | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | after 1 plays |
-| Rising Higher | NieN (feat. CielA) | TRACING THE STARS | 2 / 20 | 8 / 80 | 12 / 120 | 16 / 160 | after 3 plays |
-| Archemy | Feryquitous (feat.Risa Yuzuki) | TRACING THE STARS | 1 / 10 | 5 / 50 | 10 / 100 | 14 / 140 | start |
-| SO GOOD | Stessie | TRACING THE STARS | 1 / 10 | 6 / 60 | 9 / 90 | 14 / 140 | start |
-| I FEEL SO ALIVE | Cosmograph | TRACING THE STARS | 3 / 30 | 7 / 70 | 12 / 120 | 15 / 150 | after 2 plays |
-| Rapture Storm | NieN | TRACING THE STARS | 5 / 50 | 11 / 110 | 14 / 140 | 19 / 190 | after 5 plays |
-| We Begin | Yu-dachi | TRACING THE STARS | 4 / 40 | 9 / 90 | 13 / 130 | 18 / 180 | start |
-| Hurricanes | Cosmograph (feat. Pernelle) | TRACING THE STARS | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | from 2026-05-13 |
-| Pretty STAR | Pretty | T.T.S. EXTENSION PACK V.1 | 4 / 40 | 9 / 90 | 13 / 130 | 18 / 180 | start |
-| The Harvester | Cosmograph | T.T.S. EXTENSION PACK V.1 | 4 / 40 | 7 / 70 | 12 / 120 | 16 / 160 | start |
-| The Collector | Cosmograph | T.T.S. EXTENSION PACK V.1 | 2 / 20 | 6 / 60 | 10 / 100 | 14 / 140 | start |
-| Khamsin | Cosmograph | T.T.S. EXTENSION PACK V.1 | 3 / 30 | 8 / 80 | 13 / 130 | 17 / 170 | start |
-| Bullet Storm | NieN | T.T.S. EXTENSION PACK V.1 | 5 / 50 | 10 / 100 | 14 / 140 | 19 / 190 | start |
-| Silver mane | Feryquitous | T.T.S. EXTENSION PACK V.1 | 3 / 30 | 9 / 90 | 13 / 130 | 17 / 170 | start |
-| Juvenile Days | seibin (feat. chaerin) | T.T.S. EXTENSION PACK V.1 | 1 / 10 | 5 / 50 | 9 / 90 | 14 / 140 | start |
-| CLAY! MORE! | Cosmograph (feat. B.A.Wheeler) | T.T.S. EXTENSION PACK V.1 | 4 / 40 | 8 / 80 | 12 / 120 | 16 / 160 | start |
-| Boogie Night | roop | T.T.S. EXTENSION PACK V.1 | 3 / 30 | 8 / 80 | 11 / 110 | 15 / 150 | start |
-| Pro-Fusion! | Soochan | TRACING THE STARS | 3 / 30 | 7 / 70 | 11 / 110 | 15 / 150 | from 2026-07-01 |
-| Mo Sho Chu☆it | Artive Sound (feat. Yuri) | T.T.S. SUMMER PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 17 / 170 | start |
-| SO PLAYFUL | Nauts (feat. towana from fhána) | T.T.S. SUMMER PACK V.1 | 3 / 30 | 8 / 80 | 13 / 130 | 17 / 170 | start |
-| Summer Seaside | Cosmograph (feat. NieN) | T.T.S. SUMMER PACK V.1 | 1 / 10 | 5 / 50 | 9 / 90 | 13 / 130 | start |
-| Set Sail | NieN (feat. Diana Garnet) | T.T.S. SUMMER PACK V.1 | 4 / 40 | 9 / 90 | 13 / 130 | 18 / 180 | start |
-| Midnight Memories | Cosmograph (feat. Chaerin) | T.T.S. SUMMER PACK V.1 | 1 / 10 | 4 / 40 | 7 / 70 | 12 / 120 | start |
-| It's VOLT TIME | Cosmograph | T.T.S. SUMMER PACK V.1 | 2 / 20 | 6 / 60 | 12 / 120 | 16 / 160 | start |
-| HOLY CRAB | Cosmograph | T.T.S. SUMMER PACK V.1 | 2 / 20 | 7 / 70 | 12 / 120 | 18 / 180 | start |
-| BASS BOMB | Cosmograph | T.T.S. SUMMER PACK V.1 | 3 / 30 | 8 / 80 | 14 / 140 | 18 / 180 | start |
-| Kraken (VIP) | Blacklolita | T.T.S. SUMMER PACK V.1 | 5 / 50 | 10 / 100 | 15 / 150 | 19 / 190 | start |
-| Hero | Moeki Harada (Vocal. Luna Goami) | TRACING THE STARS | 1 / 10 | 4 / 40 | 8 / 80 | 11 / 110 | from 2026-08-12 |
-| PROJECT MATIS | Cosmograph | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 7 / 70 | 12 / 120 | 17 / 170 | start |
-| The Wings of Victory | AJURIKA | T.T.S. EXTENSION PACK V.2 | 4 / 40 | 7 / 70 | 12 / 120 | 17 / 170 | start |
-| Resist | Blacklolita | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 8 / 80 | 13 / 130 | 18 / 180 | start |
-| Astronaut Airlines | Xuxhiz | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 6 / 60 | 10 / 100 | 14 / 140 | start |
-| ALIVE | Cosmograph | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 8 / 80 | 13 / 130 | 17 / 170 | start |
-| Burn it All | Cosmograph (feat. A.MON, Springhead) | T.T.S. EXTENSION PACK V.2 | 5 / 50 | 10 / 100 | 15 / 150 | 19 / 190 | start |
-| TRUE FIREPOWER | NieN (feat. B.A.Wheeler) | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start |
-| TRUE FLAVOR | Cynax | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 7 / 70 | 13 / 130 | 17 / 170 | start |
-| Outbreak - BREAKER - | NieN Remixed by Cosmograph | T.T.S. EXTENSION PACK V.2 | 2 / 20 | 7 / 70 | 12 / 120 | 16 / 160 | start |
-| EEEEEEEEE-ntertainment | Cosmograph | TRACING THE STARS | 2 / 20 | 6 / 60 | 10 / 100 | 14 / 140 | from 2026-10-08 |
-| Lucky Night | seibin, Cosmograph (feat. Shabel Tonya) | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start |
-| SHOW DOWN | Cosmograph (feat. Shabel Tonya) | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 9 / 90 | 13 / 130 | 17 / 170 | start |
-| Running, SODA! | kagi | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 2 / 20 | 6 / 60 | 11 / 110 | 16 / 160 | start |
-| Catch coin, SODA! | kagi | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | start |
-| Mission Possible | Cynax | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start |
-| Manners Maketh Maid | Cynax | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 8 / 80 | 13 / 130 | 18 / 180 | start |
-| MEKAMI SHIFTY | Nauts | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 17 / 170 | start |
-| FIGHT! ARK RANGER! | steelplus | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 4 / 40 | 7 / 70 | 11 / 110 | 16 / 160 | start |
-| A.C.P.U.! FREEZE! | Cosmograph | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 2 / 20 | 6 / 60 | 11 / 110 | 15 / 150 | start |
-| Providence (NIKKE Remix) | seibin Remixed by Cosmograph | TRACING THE STARS | 4 / 40 | 8 / 80 | 13 / 130 | 19 / 190 | from 2026-10-28 |
-| Into the Fire | Cosmograph (feat. Victor Borba) | TRACING THE STARS | 5 / 50 | 11 / 110 | 15 / 150 | 18 / 180 | from 2026-10-28 |
-| Raven | Oliver Good | T.T.S. STELLAR BLADE PACK V.1 | 3 / 30 | 8 / 80 | 14 / 140 | 18 / 180 | start |
-| Everglow | Hyunmin Cho | T.T.S. STELLAR BLADE PACK V.1 | 2 / 20 | 5 / 50 | 8 / 80 | 13 / 130 | start |
-| Silent Street (Battle) | Hyunmin Cho, seibin | T.T.S. STELLAR BLADE PACK V.1 | 1 / 10 | 6 / 60 | 11 / 110 | 15 / 150 | start |
-| Flooded Commercial Sector | Oliver Good | T.T.S. STELLAR BLADE PACK V.1 | 1 / 10 | 5 / 50 | 8 / 80 | 11 / 110 | start |
-| Karakuri | seibin | T.T.S. STELLAR BLADE PACK V.1 | 1 / 10 | 6 / 60 | 11 / 110 | 16 / 160 | start |
-| Don't Forget Me | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.1 | 2 / 20 | 5 / 50 | 10 / 100 | 15 / 150 | start |
-| Belial | Muwen | T.T.S. STELLAR BLADE PACK V.1 | 4 / 40 | 9 / 90 | 13 / 130 | 17 / 170 | start |
-| Stalker | Keita Inoue | T.T.S. STELLAR BLADE PACK V.1 | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | start |
-| Mann (Phase Mixed) | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.1 | 4 / 40 | 9 / 90 | 14 / 140 | 18 / 180 | start |
-| The Song of the Traveler | Mothervibes | TRACING THE STARS | 1 / 10 | 4 / 40 | 7 / 70 | 10 / 100 | from 2026-10-28 |
-| TAKE ME AWAY | Youngjee Lee | TRACING THE STARS | 2 / 20 | 6 / 60 | 11 / 110 | 15 / 150 | from 2026-10-28 |
-| SCARLET (Phase 2) | Hyunmin Cho, Youngjee Lee | T.T.S. STELLAR BLADE PACK V.2 | 3 / 30 | 8 / 80 | 12 / 120 | 16 / 160 | start |
-| BLUR | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.2 | 2 / 20 | 7 / 70 | 13 / 130 | 15 / 150 | start |
-| Star Descent | Oliver Good, Keita Inoue | T.T.S. STELLAR BLADE PACK V.2 | 3 / 30 | 7 / 70 | 11 / 110 | 16 / 160 | start |
-| BATTLE DROID | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.2 | 4 / 40 | 9 / 90 | 13 / 130 | 17 / 170 | start |
-| Abaddon | ko.yo | T.T.S. STELLAR BLADE PACK V.2 | 5 / 50 | 9 / 90 | 13 / 130 | 18 / 180 | start |
-| Tachy Mode | Hyunmin Cho, Youngkyoung Choi | T.T.S. STELLAR BLADE PACK V.2 | 4 / 40 | 8 / 80 | 12 / 120 | 17 / 170 | start |
-| Dawn (Lively) | seibin | T.T.S. STELLAR BLADE PACK V.2 | 2 / 20 | 5 / 50 | 9 / 90 | 13 / 130 | start |
-| Pathway to Atelier | Hyunmin Cho | T.T.S. STELLAR BLADE PACK V.2 | 1 / 10 | 4 / 40 | 10 / 100 | 16 / 160 | start |
-| Hypertube | seibin | T.T.S. STELLAR BLADE PACK V.2 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start |
+| Song | Artist | Album | Casual (lv / ratio) | Normal (lv / ratio) | Hard (lv / ratio) | Expert (lv / ratio) | Unlock | Chart |
+|---|---|---|---|---|---|---|---|---|
+| Be My Star | T.T. STAR | TRACING THE STARS | 2 / 20 | 5 / 50 | 10 / 100 | 15 / 150 | start | yes |
+| All Eyes On Me | T.T. STAR | TRACING THE STARS | 3 / 30 | 7 / 70 | 11 / 110 | 16 / 160 | start | yes |
+| Accelerate | T.T. STAR | TRACING THE STARS | 3 / 30 | 7 / 70 | 10 / 100 | 13 / 130 | start | yes |
+| Clickbait | T.T. STAR | TRACING THE STARS | 2 / 20 | 6 / 60 | 9 / 90 | 13 / 130 | start | yes |
+| Satellites | NieN (feat. AmaLee) | TRACING THE STARS | 1 / 10 | 5 / 50 | 7 / 70 | 11 / 110 | start | yes |
+| THE REDHOOD | Djerv, Cosmograph, NieN | TRACING THE STARS | 2 / 20 | 7 / 70 | 12 / 120 | 16 / 160 | start | yes |
+| The Clarion Call | Cosmograph (feat. Pernelle) | TRACING THE STARS | 3 / 30 | 8 / 80 | 11 / 110 | 14 / 140 | start | yes |
+| Unbreakable | Cosmograph (feat. Yurisa) | TRACING THE STARS | 3 / 30 | 8 / 80 | 11 / 110 | 15 / 150 | start | yes |
+| Unbreakable Sphere | Cosmograph (feat. Sunnie) | TRACING THE STARS | 2 / 20 | 5 / 50 | 9 / 90 | 14 / 140 | start | yes |
+| WE RISE | Cosmograph, NieN, OYHN | TRACING THE STARS | 3 / 30 | 5 / 50 | 9 / 90 | 13 / 130 | after 4 plays | yes |
+| Artificial Shangri-La | Cosmograph | TRACING THE STARS | 2 / 20 | 6 / 60 | 10 / 100 | 14 / 140 | start | yes |
+| Take My Money!! | Cosmograph | TRACING THE STARS | 1 / 10 | 5 / 50 | 9 / 90 | 14 / 140 | start | yes |
+| Apricot | Kagi | TRACING THE STARS | 4 / 40 | 7 / 70 | 12 / 120 | 17 / 170 | start | yes |
+| Afterglow | Cosmograph | TRACING THE STARS | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | after 1 plays | yes |
+| Rising Higher | NieN (feat. CielA) | TRACING THE STARS | 2 / 20 | 8 / 80 | 12 / 120 | 16 / 160 | after 3 plays | yes |
+| Archemy | Feryquitous (feat.Risa Yuzuki) | TRACING THE STARS | 1 / 10 | 5 / 50 | 10 / 100 | 14 / 140 | start | yes |
+| SO GOOD | Stessie | TRACING THE STARS | 1 / 10 | 6 / 60 | 9 / 90 | 14 / 140 | start | yes |
+| I FEEL SO ALIVE | Cosmograph | TRACING THE STARS | 3 / 30 | 7 / 70 | 12 / 120 | 15 / 150 | after 2 plays | yes |
+| Rapture Storm | NieN | TRACING THE STARS | 5 / 50 | 11 / 110 | 14 / 140 | 19 / 190 | after 5 plays | yes |
+| We Begin | Yu-dachi | TRACING THE STARS | 4 / 40 | 9 / 90 | 13 / 130 | 18 / 180 | start | yes |
+| Hurricanes | Cosmograph (feat. Pernelle) | TRACING THE STARS | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | from 2026-05-13 | yes |
+| Pretty STAR | Pretty | T.T.S. EXTENSION PACK V.1 | 4 / 40 | 9 / 90 | 13 / 130 | 18 / 180 | start | yes |
+| The Harvester | Cosmograph | T.T.S. EXTENSION PACK V.1 | 4 / 40 | 7 / 70 | 12 / 120 | 16 / 160 | start | yes |
+| The Collector | Cosmograph | T.T.S. EXTENSION PACK V.1 | 2 / 20 | 6 / 60 | 10 / 100 | 14 / 140 | start | yes |
+| Khamsin | Cosmograph | T.T.S. EXTENSION PACK V.1 | 3 / 30 | 8 / 80 | 13 / 130 | 17 / 170 | start | yes |
+| Bullet Storm | NieN | T.T.S. EXTENSION PACK V.1 | 5 / 50 | 10 / 100 | 14 / 140 | 19 / 190 | start | yes |
+| Silver mane | Feryquitous | T.T.S. EXTENSION PACK V.1 | 3 / 30 | 9 / 90 | 13 / 130 | 17 / 170 | start | yes |
+| Juvenile Days | seibin (feat. chaerin) | T.T.S. EXTENSION PACK V.1 | 1 / 10 | 5 / 50 | 9 / 90 | 14 / 140 | start | yes |
+| CLAY! MORE! | Cosmograph (feat. B.A.Wheeler) | T.T.S. EXTENSION PACK V.1 | 4 / 40 | 8 / 80 | 12 / 120 | 16 / 160 | start | yes |
+| Boogie Night | roop | T.T.S. EXTENSION PACK V.1 | 3 / 30 | 8 / 80 | 11 / 110 | 15 / 150 | start | yes |
+| Pro-Fusion! | Soochan | TRACING THE STARS | 3 / 30 | 7 / 70 | 11 / 110 | 15 / 150 | from 2026-07-01 | yes |
+| Mo Sho Chu☆it | Artive Sound (feat. Yuri) | T.T.S. SUMMER PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 17 / 170 | start | yes |
+| SO PLAYFUL | Nauts (feat. towana from fhána) | T.T.S. SUMMER PACK V.1 | 3 / 30 | 8 / 80 | 13 / 130 | 17 / 170 | start | yes |
+| Summer Seaside | Cosmograph (feat. NieN) | T.T.S. SUMMER PACK V.1 | 1 / 10 | 5 / 50 | 9 / 90 | 13 / 130 | start | yes |
+| Set Sail | NieN (feat. Diana Garnet) | T.T.S. SUMMER PACK V.1 | 4 / 40 | 9 / 90 | 13 / 130 | 18 / 180 | start | yes |
+| Midnight Memories | Cosmograph (feat. Chaerin) | T.T.S. SUMMER PACK V.1 | 1 / 10 | 4 / 40 | 7 / 70 | 12 / 120 | start | yes |
+| It's VOLT TIME | Cosmograph | T.T.S. SUMMER PACK V.1 | 2 / 20 | 6 / 60 | 12 / 120 | 16 / 160 | start | yes |
+| HOLY CRAB | Cosmograph | T.T.S. SUMMER PACK V.1 | 2 / 20 | 7 / 70 | 12 / 120 | 18 / 180 | start | yes |
+| BASS BOMB | Cosmograph | T.T.S. SUMMER PACK V.1 | 3 / 30 | 8 / 80 | 14 / 140 | 18 / 180 | start | yes |
+| Kraken (VIP) | Blacklolita | T.T.S. SUMMER PACK V.1 | 5 / 50 | 10 / 100 | 15 / 150 | 19 / 190 | start | yes |
+| Hero | Moeki Harada (Vocal. Luna Goami) | TRACING THE STARS | 1 / 10 | 4 / 40 | 8 / 80 | 11 / 110 | from 2026-08-12 | yes |
+| PROJECT MATIS | Cosmograph | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 7 / 70 | 12 / 120 | 17 / 170 | start | yes |
+| The Wings of Victory | AJURIKA | T.T.S. EXTENSION PACK V.2 | 4 / 40 | 7 / 70 | 12 / 120 | 17 / 170 | start | yes |
+| Resist | Blacklolita | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 8 / 80 | 13 / 130 | 18 / 180 | start | yes |
+| Astronaut Airlines | Xuxhiz | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 6 / 60 | 10 / 100 | 14 / 140 | start | yes |
+| ALIVE | Cosmograph | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 8 / 80 | 13 / 130 | 17 / 170 | start | yes |
+| Burn it All | Cosmograph (feat. A.MON, Springhead) | T.T.S. EXTENSION PACK V.2 | 5 / 50 | 10 / 100 | 15 / 150 | 19 / 190 | start | yes |
+| TRUE FIREPOWER | NieN (feat. B.A.Wheeler) | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start | yes |
+| TRUE FLAVOR | Cynax | T.T.S. EXTENSION PACK V.2 | 3 / 30 | 7 / 70 | 13 / 130 | 17 / 170 | start | yes |
+| Outbreak - BREAKER - | NieN Remixed by Cosmograph | T.T.S. EXTENSION PACK V.2 | 2 / 20 | 7 / 70 | 12 / 120 | 16 / 160 | start | yes |
+| EEEEEEEEE-ntertainment | Cosmograph | TRACING THE STARS | 2 / 20 | 6 / 60 | 10 / 100 | 14 / 140 | from 2026-10-08 | yes |
+| Lucky Night | seibin, Cosmograph (feat. Shabel Tonya) | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start | yes |
+| SHOW DOWN | Cosmograph (feat. Shabel Tonya) | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 9 / 90 | 13 / 130 | 17 / 170 | start | yes |
+| Running, SODA! | kagi | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 2 / 20 | 6 / 60 | 11 / 110 | 16 / 160 | start | yes |
+| Catch coin, SODA! | kagi | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | start | yes |
+| Mission Possible | Cynax | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start | yes |
+| Manners Maketh Maid | Cynax | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 8 / 80 | 13 / 130 | 18 / 180 | start | yes |
+| MEKAMI SHIFTY | Nauts | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 3 / 30 | 7 / 70 | 12 / 120 | 17 / 170 | start | yes |
+| FIGHT! ARK RANGER! | steelplus | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 4 / 40 | 7 / 70 | 11 / 110 | 16 / 160 | start | yes |
+| A.C.P.U.! FREEZE! | Cosmograph | T.T.S. TETRA ENTERTAINMENT PACK V.1 | 2 / 20 | 6 / 60 | 11 / 110 | 15 / 150 | start | yes |
+| Providence (NIKKE Remix) | seibin Remixed by Cosmograph | TRACING THE STARS | 4 / 40 | 8 / 80 | 13 / 130 | 19 / 190 | from 2026-10-28 | yes |
+| Into the Fire | Cosmograph (feat. Victor Borba) | TRACING THE STARS | 5 / 50 | 11 / 110 | 15 / 150 | 18 / 180 | from 2026-10-28 | yes |
+| Raven | Oliver Good | T.T.S. STELLAR BLADE PACK V.1 | 3 / 30 | 8 / 80 | 14 / 140 | 18 / 180 | start | yes |
+| Everglow | Hyunmin Cho | T.T.S. STELLAR BLADE PACK V.1 | 2 / 20 | 5 / 50 | 8 / 80 | 13 / 130 | start | yes |
+| Silent Street (Battle) | Hyunmin Cho, seibin | T.T.S. STELLAR BLADE PACK V.1 | 1 / 10 | 6 / 60 | 11 / 110 | 15 / 150 | start | yes |
+| Flooded Commercial Sector | Oliver Good | T.T.S. STELLAR BLADE PACK V.1 | 1 / 10 | 5 / 50 | 8 / 80 | 11 / 110 | start | yes |
+| Karakuri | seibin | T.T.S. STELLAR BLADE PACK V.1 | 1 / 10 | 6 / 60 | 11 / 110 | 16 / 160 | start | yes |
+| Don't Forget Me | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.1 | 2 / 20 | 5 / 50 | 10 / 100 | 15 / 150 | start | yes |
+| Belial | Muwen | T.T.S. STELLAR BLADE PACK V.1 | 4 / 40 | 9 / 90 | 13 / 130 | 17 / 170 | start | yes |
+| Stalker | Keita Inoue | T.T.S. STELLAR BLADE PACK V.1 | 4 / 40 | 8 / 80 | 13 / 130 | 17 / 170 | start | yes |
+| Mann (Phase Mixed) | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.1 | 4 / 40 | 9 / 90 | 14 / 140 | 18 / 180 | start | yes |
+| The Song of the Traveler | Mothervibes | TRACING THE STARS | 1 / 10 | 4 / 40 | 7 / 70 | 10 / 100 | from 2026-10-28 | yes |
+| TAKE ME AWAY | Youngjee Lee | TRACING THE STARS | 2 / 20 | 6 / 60 | 11 / 110 | 15 / 150 | from 2026-10-28 | yes |
+| SCARLET (Phase 2) | Hyunmin Cho, Youngjee Lee | T.T.S. STELLAR BLADE PACK V.2 | 3 / 30 | 8 / 80 | 12 / 120 | 16 / 160 | start | yes |
+| BLUR | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.2 | 2 / 20 | 7 / 70 | 13 / 130 | 15 / 150 | start | yes |
+| Star Descent | Oliver Good, Keita Inoue | T.T.S. STELLAR BLADE PACK V.2 | 3 / 30 | 7 / 70 | 11 / 110 | 16 / 160 | start | yes |
+| BATTLE DROID | Youngjee Lee | T.T.S. STELLAR BLADE PACK V.2 | 4 / 40 | 9 / 90 | 13 / 130 | 17 / 170 | start | yes |
+| Abaddon | ko.yo | T.T.S. STELLAR BLADE PACK V.2 | 5 / 50 | 9 / 90 | 13 / 130 | 18 / 180 | start | yes |
+| Tachy Mode | Hyunmin Cho, Youngkyoung Choi | T.T.S. STELLAR BLADE PACK V.2 | 4 / 40 | 8 / 80 | 12 / 120 | 17 / 170 | start | yes |
+| Dawn (Lively) | seibin | T.T.S. STELLAR BLADE PACK V.2 | 2 / 20 | 5 / 50 | 9 / 90 | 13 / 130 | start | yes |
+| Pathway to Atelier | Hyunmin Cho | T.T.S. STELLAR BLADE PACK V.2 | 1 / 10 | 4 / 40 | 10 / 100 | 16 / 160 | start | yes |
+| Hypertube | seibin | T.T.S. STELLAR BLADE PACK V.2 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start | yes |
+| In Neverland | Cosmograph (feat. Pernelle) | TRACING THE STARS | 3 / 30 | 6 / 60 | 10 / 100 | 14 / 140 | from 2026-12-31 | not extracted yet |
+| Hands up High | Cosmograph (feat. Laco, ember) | T.T.S. EXTENSION PACK V.3 | 4 / 40 | 8 / 80 | 13 / 130 | 16 / 160 | start | not extracted yet |
+| ICE DRAGON SAGA | Nauts | T.T.S. EXTENSION PACK V.3 | 1 / 10 | 6 / 60 | 11 / 110 | 15 / 150 | start | not extracted yet |
+| Dragon Dungeon Run | Nauts Remixed by steelplus | T.T.S. EXTENSION PACK V.3 | 2 / 20 | 5 / 50 | 9 / 90 | 13 / 130 | start | not extracted yet |
+| Christmas Travel | Nauts | T.T.S. EXTENSION PACK V.3 | 1 / 10 | 6 / 60 | 9 / 90 | 12 / 120 | start | not extracted yet |
+| Scardi | Feryquitous | T.T.S. EXTENSION PACK V.3 | 3 / 30 | 7 / 70 | 12 / 120 | 17 / 170 | start | not extracted yet |
+| Annihilio | Zekk | T.T.S. EXTENSION PACK V.3 | 4 / 40 | 9 / 90 | 13 / 130 | 18 / 180 | start | not extracted yet |
+| Stronghold Land Eater | Cosmograph | T.T.S. EXTENSION PACK V.3 | 3 / 30 | 7 / 70 | 12 / 120 | 16 / 160 | start | not extracted yet |
+| Beautiful Me | Artive Sound, Cosmograph (feat. Sunnie) | T.T.S. EXTENSION PACK V.3 | 3 / 30 | 7 / 70 | 11 / 110 | 15 / 150 | start | not extracted yet |
+| MIND OVER | NieN | T.T.S. EXTENSION PACK V.3 | 5 / 50 | 11 / 110 | 15 / 150 | 19 / 190 | start | not extracted yet |
 
-## Missions (72)
+## Missions (80)
 
 From `EventTTSMissionTable` (`mission_type`, `mission_value` fills the {0}/{1} slots of `desc_locale`, `open_type` Limited = time-limited with `start_date`/`end_date`, `reward_id`).
 
@@ -168,16 +179,19 @@ From `EventTTSMissionTable` (`mission_type`, `mission_value` fills the {0}/{1} s
 | Practice Pays Off 9 | Reach a total score of 63,000,000 | permanent | Gem ×20 |
 | Practice Pays Off 10 | Reach a total score of 70,000,000 | permanent | TRACING THE STARS Premium Sticker I ×1 |
 | Practice Pays Off 11 | Reach a total score of 77,000,000 | permanent | Gem ×20 |
+| Practice Pays Off 12 | Reach a total score of 84,000,000 | permanent | Gem ×20 |
 | Rhythm Master 1 | Clear any song with a rank of A or higher 25 times | permanent | Gem ×20 |
 | Rhythm Master 2 | Clear any song with a rank of A or higher 50 times | permanent | Gem ×20 |
 | Rhythm Master 3 | Clear any song with a rank of A or higher 75 times | permanent | Gem ×20 |
 | Rhythm Master 4 | Clear any song with a rank of A or higher 100 times | permanent | TRACING THE STARS Premium Sticker II ×1 |
 | Rhythm Master 5 | Clear any song with a rank of A or higher 125 times | permanent | Gem ×20 |
+| Rhythm Master 6 | Clear any song with a rank of A or higher 150 times | permanent | Gem ×20 |
 | On the Money 1 | Hit 20,000 notes with a timing of Great or higher | permanent | Gem ×20 |
 | On the Money 2 | Hit 35,000 notes with a timing of Great or higher | permanent | Gem ×20 |
 | On the Money 3 | Hit 50,000 notes with a timing of Great or higher | permanent | Gem ×20 |
 | On the Money 4 | Hit 65,000 notes with a timing of Great or higher | permanent | TRACING THE STARS Premium Sticker III ×1 |
 | On the Money 5 | Hit 80,000 notes with a timing of Great or higher | permanent | Gem ×20 |
+| On the Money 6 | Hit 95,000 notes with a timing of Great or higher | permanent | Gem ×20 |
 | Never-Ending Challenge | Enter the TRACING THE STARS shop | permanent | The Track Shop (BGM) ×1 |
 | Hurricanes | Play Hurricanes to completion once | permanent | TRACING THE STARS Special Sticker I ×1 |
 | Pro-Fusion! | Play Pro-Fusion! to completion once | permanent | TRACING THE STARS Special Sticker II ×1 |
@@ -187,12 +201,17 @@ From `EventTTSMissionTable` (`mission_type`, `mission_value` fills the {0}/{1} s
 | Into the Fire | Play Into the Fire to completion once | permanent | TRACING THE STARS Special Sticker VI ×1 |
 | The Song of the Traveler | Play The Song of the Traveler to completion once | permanent | TRACING THE STARS Special Sticker VII ×1 |
 | TAKE ME AWAY | Play TAKE ME AWAY to completion once | permanent | TRACING THE STARS Special Sticker VIII ×1 |
+| In Neverland | Play In Neverland to completion once | permanent | TRACING THE STARS Special Sticker IX ×1 |
 | Together feat. the Lizard Girl | Equip Tia and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker IV ×1 |
 | Together feat. the Mature Girl | Equip Naga and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker V ×1 |
 | Together feat. Miss Penguin | Equip Marciana and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker VI ×1 |
 | Together feat. the Angel Who Bridges Memories | Equip EVE and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker VII ×1 |
 | Together feat. the Crow Ravaged by Truth | Equip Raven and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker VIII ×1 |
 | Together feat. the Girl Who Welcomes a New Dawn | Equip Lily and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker IX ×1 |
+| Together feat. the Angel with Noble Wings | Equip Dorothy and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker X ×1 |
+| Together feat. the White Reaper of the Horizon | Equip Snow White and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker XI ×1 |
+| Together feat. the Red Flower Swordswoman | Equip Scarlet and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker XII ×1 |
+| Together feat. the Golden Saint | Equip Rapunzel and play any song to completion 1 time(s) | permanent | TRACING THE STARS Premium Sticker XIII ×1 |
 | Be My Star | Play Be My Star to completion once | 2026-04-22 → 2026-05-13 | Advanced Recruit Voucher ×1 |
 | All Eyes On Me | Play All Eyes On Me to completion once | 2026-04-22 → 2026-05-13 | Advanced Recruit Voucher ×1 |
 | Accelerate | Play Accelerate to completion once | 2026-04-22 → 2026-05-13 | Advanced Recruit Voucher ×1 |
@@ -225,9 +244,9 @@ From `EventTTSMissionTable` (`mission_type`, `mission_value` fills the {0}/{1} s
 | T.T. STAR! Keep on Practicing! 10 | Reach a total score of 12,600,000 | 2026-04-22 → 2026-05-13 | Skill Manual Box ×4 |
 | T.T. STAR! Keep on Practicing! 11 | Reach a total score of 14,000,000 | 2026-04-22 → 2026-05-13 | Burst Manual Box ×4 |
 
-## Skins (17)
+## Skins (21)
 
-From `EventTTSSkinObjectTable` (`skin_object_type` BG / Character / Note, `is_free`, `cost_currency_id` + `cost_currency_value`, `release_date`). Cosmetic; nothing in the data ties them to scoring.
+From `EventTTSSkinObjectTable` (`skin_object_type` BG / Character / Note, `is_free`, `cost_currency_id` + `cost_currency_value`, `release_date`). Cosmetic; nothing in the data ties them to scoring. BG and Note skins use the extracted game sprites (`public/img/tts-skin`, named from `resource_id`); Character skins only exist as Spine models, so only their small preview (`mi_resource_id`) is used.
 
 | Skin | Type | Cost | Release |
 |---|---|---|---|
@@ -243,19 +262,15 @@ From `EventTTSSkinObjectTable` (`skin_object_type` BG / Character / Note, `is_fr
 | EVE | Character | Gem ×500 | 2026-10-28 |
 | Raven | Character | Gem ×500 | 2026-10-28 |
 | Lily | Character | Gem ×500 | 2026-10-28 |
+| Dorothy | Character | Gem ×500 | 2026-12-31 |
+| Snow White | Character | Gem ×500 | 2026-12-31 |
+| Scarlet | Character | Gem ×500 | 2026-12-31 |
+| Rapunzel | Character | Gem ×500 | 2026-12-31 |
 | T.T.S. Notes | Note | free | 2026-05-14 |
 | Shell Notes | Note | Gem ×100 | 2026-07-02 |
 | Popsicle Notes | Note | Gem ×100 | 2026-07-02 |
 | Candy Notes | Note | Gem ×100 | 2026-07-02 |
 | Fusion Cell Notes | Note | Gem ×100 | 2026-10-28 |
-
-## Chart viewer
-
-Clicking a song's name or a difficulty level in the song table opens its note chart (`#/minigame/tts/chart/<song id>/<difficulty>`). The chart files are not encrypted: they are the `audiogroup_assets_tts_music_edit_<song>-{cl,nm,hd,ex}` bundles (`dp` project), each one `TtsBinaryAsset` (`NK.UI.View.MiniGame.TTS.Local.Parser`). `nikke-downloader/tts_pattern.py` reads them and `tts_charts_export.py` writes `nikke-downloader/tts-charts.json` (path in `config.json` as `ttsChartsFile`); `lib/minigames.js` serves one song at a time from `/api/tts/chart?song=<id>`.
-
-- Views: the whole chart in columns (4, 8 or 16 bars each), or a playback highway with speed, rate and offset. Lanes can be drawn as in the game (shift notes at the sides, Space across the four keys) or as 7 equal keys (L Shift, D, F, Space, J, K, R Shift).
-- Format: ticks are 48 per beat (192 per bar); tracks 3, 4, 6, 7 are the D F J K keys, track 5 the Space note, tracks 10 and 11 the shift notes; a note's `extra` field is `(hold length in ticks << 8) | low byte`.
-- Not verified in game: the left-to-right order of the four keys, which shift track is the left one, the hold length rule, and what the low byte of shift notes means. Judgement windows and scoring are still not in the data.
 
 ## Chart notes (from `nikke-downloader/tts-charts.json`, shown by the site's chart viewer)
 

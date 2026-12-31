@@ -8,7 +8,7 @@ The event-minigame guides were generated from the site's viewers (`lib/eventgame
 
 | Game | What it is |
 |---|---|
-| [Tracing the Stars](tts.md) | Rhythm game: 82 songs in 7 albums, four difficulties, grades and rating, missions, skins. |
+| [Tracing the Stars](tts.md) | Rhythm game: 92 songs in 8 albums, four difficulties, grades and rating, missions, skins. |
 | [VOLT TRIP](dicetrack.md) | Dice board: roll around a looping 30-square board for square, chest and lap rewards. |
 | [Fading Affection](textadv.md) | Text adventure: routes, HP / Food / Corruption, endings and Saved Memories. |
 
