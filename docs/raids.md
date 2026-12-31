@@ -23,7 +23,7 @@ Open `#/raids`. The landing page is a grid of boss cards with art:
 - the 4 newest Simulation Room Overclock seasons, plus a link to all of them;
 - Solo Raid Museum bosses by hall.
 
-`#/raids/union`, `#/raids/solo` and `#/raids/overclock` list every season. On a desktop the left sidebar does the same job, with five tabs (Union Raid, Solo Raid, Interception, Overclock, Solo Raid Museum) and a filter box.
+`#/raids/union`, `#/raids/solo` and `#/raids/overclock` list every season. On a desktop the left sidebar does the same job, with six tabs (Union Raid, Solo Raid, Interception, Overclock, Raid Rush, Solo Raid Museum) and a filter box. Raid Rush (§8b) also has a group of cards on the landing page.
 
 Boss pages:
 
@@ -270,6 +270,59 @@ What the tables do hold:
 - `CooperationEventReportTable`: AFK report rules.
 
 The page doesn't list Co-op bosses yet.
+
+---
+
+## 8b. Raid Rush (2026 "Mayhem")
+
+Raid Rush is a year-end mode that replays past Solo Raid bosses at a fixed level. Damage earns **Rush Points**, which pay out step rewards, a union ranking and per-element trophies.
+- **Pages:** the "Raid Rush" tab.
+  - Season page: `#/raid/raidrush/season-<season>`, for example `season-2026`.
+  - Boss pages: `#/raid/raidrush/rr-<preset id>`.
+- **Data:** first seen in StaticData 596648.
+
+**The tables have no field names.** The dump had no column names (`field_0`, `field_1`, …), so every name below is **[inferred]**. Each was worked out from the values and cross-checked against other tables. The mapping is `RR_COLS` in `lib/raids.js`. If a later dump has real names, `rrTable()` uses them as-is.
+
+**`RaidRushBattlePresetTable`**: 12 bosses, one per row.
+
+| Field | Name used | How we know |
+|---|---|---|
+| field_0 | id | 202601…202612 |
+| field_1 | season | 2026 in every row; also the season id in the other tables |
+| field_2 | solo_raid_manager_id | 1000034…1000045 are `SoloRaidManagerTable` ids, so the bosses come from Solo Raid seasons 34–45, the 2026 Solo Raids |
+| field_3 | element_id | Equals the boss's `MonsterTable.element_id` (100001 Fire … 500001 Iron) |
+| field_4 | character_lv | 400, like a Solo Raid Trial's `character_lv` |
+| field_5 | wave | A wave stage id. These are new waves (`…06`; the Solo Raid Trial waves end in `…02`) |
+| field_6 | monster_stage_lv | 390, the same as Solo Raid Trial stages |
+| field_7 | monster_stage_lv_change_group | 905: the 9-step HP-stage group the Museum Challenge modes use |
+| field_8, field_9, field_10 | dynamic_object_stage_lv, cover_stage_lv, spot_autocontrol | Same values and order as `SoloRaidPresetTable` |
+| field_11 | monster_id | The wave's target monster in `MonsterTable` |
+| field_12–field_15 | wave_name, wave_description, monster_image_si, monster_image | Locale keys and art names, like the Solo Raid preset |
+| field_16 | mayhem_image | `mayhem_mi_<boss>`, an event art name. Not downloaded. |
+| field_17, field_18 | ref_a, ref_b | **Unknown.** ref_a is 31–61 billion and ref_b 37–79. One falls as the other rises: ref_a × ref_b ≈ 2.3–2.5 × 10¹². Shown raw as "Ref A/B". |
+
+Same-name bosses exist: Altruia appears as both Electric (Z.E.U.S.) and Water (P.S.I.D.). The page labels each boss with its element.
+
+**`RaidRushBattleAchievementRewardTable`**: 22 rows.
+- Columns: id, season, step, point (Rush Points needed, 25 → 17500), reward_id (`RewardTable`), highlight (true on steps 10, 17 and 22).
+- The highlighted steps give user titles: step 10 → UserTitle 15001 (`USERTITLE_NAME_ROOKIEOFMAYHEM`), step 17 → 15002 (`…VETERANOFMAYHEM`), step 22 → 15003 (`…ACEOFMAYHEM`). Their English names aren't in the locale files yet.
+
+**`RaidRushBattleUnionRankTable`**: 8 union tiers.
+- Columns: id, season, tier, resource_id, grant_type, value_min, value_max, reward_id, emblem_id, emblem_name, emblem_desc.
+- `resource_id` runs "105"…"100", like `UnionRaidRankingTierTable.resource_id`.
+- `grant_type`: 1 = by rank (ranks 1, 2, 3, 4–10). 2 = by share of unions, in 1/100 % (0–1000 = top 10%, then 10–30%, 30–70% and 70–100%).
+- `emblem_id` (4001–4008) is a union emblem reward.
+
+**`RaidRushTrophyItemTable`**: 20 rows, 4 per element.
+- Columns: id, season, element_id, grade (1 Gold, 2 Silver, 3 Bronze, 4 Silhouette placeholder), prefab, icon, name, description, point.
+- `point` is **[inferred]** the Rush Points needed for that trophy, scored across the element's bosses. Example: Fire is Gold 2330, Silver 930, Bronze 220.
+
+**Other tables:**
+- `RaidRushBattleManagerTable` (1 row): season (×4), `point_currency_id` 9987 (not in `CurrencyTable`), the two union reward key names, and the Rush Point icon, name and description keys.
+- `RaidRushTrophyManagerTable` (1 row): season, an exhibition id (250001) and the exhibition name and prefab keys.
+- `RaidRushManagerTable` (1 row): decoded with the wrong types (its values are garbage), so it is not used. **[inferred]** It holds the season dates.
+
+**Text:** the RaidRush locale keys (Rush Point name and description, trophy names, emblem text, exhibition name) aren't in the locale files yet; those were last refreshed for StaticData 588579. The page falls back to "Rush Point" and leaves the trophy names blank. Boss names resolve, because they reuse the Solo Raid keys.
 
 ---
 

@@ -1,12 +1,12 @@
-// Nikke Library — raids: Union Raid, Solo Raid, Interception, Simulation Room Overclock and the Solo Raid Museum.
+// Nikke Library — raids: Union Raid, Solo Raid, Interception, Simulation Room Overclock, Raid Rush and the Solo Raid Museum.
 // A Union/Solo boss page shows every difficulty and tier of that boss in its season.
 const Raids = (() => {
   const r = {
     catalogue: null,
-    kind: store.get('raidKind', 'union'), // 'union' | 'solo' | 'intercept' | 'overclock' | 'museum'
+    kind: store.get('raidKind', 'union'), // 'union' | 'solo' | 'intercept' | 'overclock' | 'raidrush' | 'museum'
     current: null,
   };
-  const KINDS = ['union', 'solo', 'intercept', 'overclock', 'museum'];
+  const KINDS = ['union', 'solo', 'intercept', 'overclock', 'raidrush', 'museum'];
   const seasonal = (kind) => kind === 'union' || kind === 'solo';
   const href = (kind, boss, season) => (seasonal(kind) ? `#/raid/${kind}/${season}/${boss}` : `#/raid/${kind}/${boss}`);
   // Overclock seasons carry their own label (max OC level) instead of a level range.
@@ -65,7 +65,7 @@ const Raids = (() => {
     }
     let url = null;
     if ((m = h.match(/^#\/raid\/(union|solo)\/(\d+)\/([\w-]+)/))) url = `/api/raid?kind=${m[1]}&season=${m[2]}&boss=${m[3]}`;
-    else if ((m = h.match(/^#\/raid\/(intercept|museum|overclock)\/([\w-]+)/))) url = `/api/raid?kind=${m[1]}&boss=${m[2]}`;
+    else if ((m = h.match(/^#\/raid\/(intercept|museum|overclock|raidrush)\/([\w-]+)/))) url = `/api/raid?kind=${m[1]}&boss=${m[2]}`;
     if (!url) {
       r.current = null;
       m = h.match(/^#\/raids\/(union|solo|overclock)(?:\/(\d+))?/);
@@ -80,7 +80,7 @@ const Raids = (() => {
     r.current = await res.json();
     if (r.current.kind !== r.kind) { r.kind = r.current.kind; store.set('raidKind', r.kind); renderTabs(); }
     renderTree();
-    ({ union: bossPage, solo: bossPage, intercept: interceptPage, overclock: overclockPage, museum: museumPage })[r.current.kind]();
+    ({ union: bossPage, solo: bossPage, intercept: interceptPage, overclock: overclockPage, raidrush: raidRushPage, museum: museumPage })[r.current.kind]();
     $('#reader').scrollTop = 0;
   }
 
@@ -99,10 +99,13 @@ const Raids = (() => {
     const count = (k) => c[k]?.seasons.reduce((s, g) => s + g.bosses.length, 0) || 0;
     $('#reader').innerHTML = hubHtml({
       title: 'Raids',
-      text: `${c.union.seasons.length} Union Raid seasons, ${solo.length} Solo Raid seasons, ${count('intercept')} Interception bosses, ${count('overclock')} Overclock seasons and ${count('museum')} Museum bosses.`,
+      text: `${c.union.seasons.length} Union Raid seasons, ${solo.length} Solo Raid seasons, ${count('intercept')} Interception bosses, ${count('overclock')} Overclock seasons, Raid Rush and ${count('museum')} Museum bosses.`,
       groups: [
         { title: `Union Raid · latest (${union.title})`, cards: union.bosses.map((b) => bossCard('union', b, union.id, b.slot ? `Boss ${b.slot}` : null)) },
         { title: 'Solo Raid · latest seasons', cards: solo.slice(0, SOLO_LATEST).flatMap((s) => s.bosses.map((b) => bossCard('solo', b, s.id, s.title))) },
+        ...(c.raidrush?.seasons || []).map((g) => ({ title: g.title, cards: g.bosses.map((b) => (b.meta
+          ? { href: href('raidrush', b.key), title: b.name, n: `${g.bosses.length - 1} bosses`, text: 'Rush Point rewards, union ranking and trophies.' }
+          : bossCard('raidrush', b, null, [b.element, b.soloSeason ? `Solo S${b.soloSeason}` : null].filter(Boolean).join(' · ')))) })),
         { title: 'All seasons', cards: ['union', 'solo'].map((k) => ({
           href: `#/raids/${k}`, title: c[k].label, n: `${c[k].seasons.length} seasons`, img: artSrc(c[k].seasons[0].bosses[0]),
           text: `Every ${c[k].label} season, newest first.` })) },
@@ -301,6 +304,51 @@ const Raids = (() => {
     $('#reader').innerHTML = head([x.kindLabel, x.group], esc(x.boss.name),
       'Simulation Room Overclock season: the stage pool its runs draw from, the OC levels and the penalty options.', badges) +
       `<div class="stage-body">${x.pools.map(pool).join('')}${levels}${penalties}</div>`;
+  }
+
+  // Raid Rush: the season page (Rush Point rewards, union ranking, trophies) or one boss.
+  function raidRushPage() {
+    const x = r.current;
+    const trophyTable = (grades) => `<div class="table-scroll"><table class="roster keep-cols"><thead><tr><th>Trophy</th><th>Name</th><th class="num">Rush Points</th></tr></thead><tbody>
+      ${grades.map((g) => `<tr><td>${esc(g.grade)}</td><td>${esc(g.name || '—')}</td><td class="num">${g.point != null ? fmtNum(g.point) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+    if (x.type === 'season') {
+      const pt = x.point?.name || 'Rush Points';
+      $('#reader').innerHTML = head([x.kindLabel], esc(x.boss.name), x.point?.description || `${x.bosses.length} past Solo Raid bosses at a fixed level. Score ${pt} for rewards, union ranking and trophies.`,
+        [badge(`${x.bosses.length} bosses`), badge(`${x.achievements.length} reward steps`), badge(`${x.ranks.length} union tiers`)].join('')) + `
+        <div class="stage-body">
+          <section class="card"><h3>Bosses <span class="sub">${x.bosses.length}</span></h3>
+            <div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th>Boss</th><th>Element</th><th class="num">Lv</th><th>From</th>
+              <th class="num">Ref A</th><th class="num">Ref B</th></tr></thead><tbody>
+            ${x.bosses.map((b) => `<tr><td><div class="roster-name">${b.art ? `<img class="roster-art" src="img/icons-monster/${esc(b.art.toLowerCase())}.webp" alt="" loading="lazy" onerror="this.remove()">` : ''}<a href="${href('raidrush', b.key)}">${esc(b.name)}</a></div></td>
+              <td>${esc(b.element)}</td><td class="num">${b.lvMin}</td><td>${b.soloSeason ? `Solo Raid S${b.soloSeason}` : '—'}</td>
+              <td class="num">${fmtShort(b.refA)}</td><td class="num">${fmtNum(b.refB)}</td></tr>`).join('')}
+            </tbody></table></div>
+            <p class="key note">Ref A and Ref B are unnamed per-boss columns (field_17, field_18 of RaidRushBattlePresetTable); their meaning is not known yet. Ref A falls as Ref B rises (their product stays near 2.3–2.5 trillion).</p></section>
+          <section class="card"><h3>${esc(pt)} rewards <span class="sub">${x.achievements.length} steps</span></h3>
+            <div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th class="num">Step</th><th class="num">${esc(pt)}</th><th>Rewards</th></tr></thead><tbody>
+            ${x.achievements.map((a) => `<tr class="${a.highlight ? 'is-target' : ''}"><td class="num">${a.step}</td><td class="num">${fmtNum(a.point)}</td><td class="obtain">${rewardList(a.reward)}</td></tr>`).join('')}
+            </tbody></table></div><p class="key note">Highlighted rows are flagged as featured steps in the data.</p></section>
+          <section class="card"><h3>Union ranking <span class="sub">${x.ranks.length} tiers</span></h3>
+            <div class="table-scroll"><table class="roster keep-cols sticky-first"><thead><tr><th class="num">Tier</th><th>Placement</th><th class="num">Emblem</th><th>Rewards</th></tr></thead><tbody>
+            ${x.ranks.map((k) => `<tr><td class="num">${k.tier}</td><td>${k.byRank ? (k.from === k.to ? `Rank ${k.from}` : `Rank ${k.from}–${k.to}`) : `Top ${fmtPct(k.from, 0)}–${fmtPct(k.to, 0)}`}</td>
+              <td class="num">${k.emblem}</td><td class="obtain">${rewardList(k.reward)}</td></tr>`).join('')}
+            </tbody></table></div></section>
+          ${x.trophies.map((t) => `<section class="card"><h3>${esc(t.element)} trophies <span class="sub">${esc(t.bosses.join(', '))}</span></h3>${trophyTable(t.grades)}</section>`).join('')}
+          <p class="key note">Trophy names and Rush Point texts are blank until the game text (locale) is refreshed for this data.</p>
+        </div>`;
+      return;
+    }
+    const sr = x.soloRaid;
+    const badges = [badge(`Lv ${x.lv}`), x.characterLv ? badge(`Nikke Lv ${x.characterLv}`) : '', badge(esc(x.element)),
+      sr ? `<a class="badge link-badge" href="${href('solo', sr.boss, sr.season)}">From Solo Raid Season ${sr.number} →</a>` : '',
+      `<a class="badge link-badge" href="${href('raidrush', `season-${x.season}`)}">Season rewards →</a>`].join('');
+    $('#reader').innerHTML = head([x.kindLabel, x.group], esc(x.boss.name), x.description, badges) + `
+      <div class="stage-body">
+        ${x.hpStages ? `<section class="card"><h3>HP stages <span class="sub">${x.hpStages.length}</span></h3>${hpStagesTable(x.hpStages)}${hpNote(false)}</section>` : ''}
+        ${Stages.battleCards(x.battle, x.lv)}
+        ${x.trophies.length ? `<section class="card"><h3>${esc(x.element)} trophies</h3>${trophyTable(x.trophies)}
+          <p class="key note">Trophies are per element; all ${esc(x.element)} bosses of the season share them.</p></section>` : ''}
+      </div>`;
   }
 
   function museumPage() {
