@@ -273,61 +273,40 @@ The page doesn't list Co-op bosses yet.
 
 ---
 
-## 8b. Raid Rush (2026 "Mayhem")
+## 8b. Raid Rush ("Raid Rush Mayhem", 2026)
 
-Raid Rush is a year-end mode that replays past Solo Raid bosses at a fixed level. Damage earns **Rush Points**, which pay out step rewards, a union ranking and per-element trophies.
+Raid Rush is an end-of-year event that brings back the year's Solo Raid bosses at Solo Raid Challenge difficulty. The damage you deal converts into **Rush Points**, which pay out step rewards, element medals and a union ranking.
 - **Pages:** the "Raid Rush" tab.
-  - Season page: `#/raid/raidrush/season-<season>`, for example `season-2026`.
-  - Boss pages: `#/raid/raidrush/rr-<preset id>`.
-- **Data:** first seen in StaticData 596648.
+  - Season page: `#/raid/raidrush/season-<id>`, e.g. `season-2026`. It shows the in-game help, the bosses, rewards, union ranking and medals.
+  - Boss pages: `#/raid/raidrush/rr-<preset id>`. Each has a Rush Point estimate and calculator, the element's medals, HP stages and the enemy roster.
+- **Data:** first seen in StaticData 596648. All tables have real field names since the dump.cs refresh.
 
-**The tables have no field names.** The dump had no column names (`field_0`, `field_1`, …), so every name below is **[inferred]**. Each was worked out from the values and cross-checked against other tables. The mapping is `RR_COLS` in `lib/raids.js`. If a later dump has real names, `rrTable()` uses them as-is.
+**Tables and links**
 
-**`RaidRushBattlePresetTable`**: 12 bosses, one per row.
+| Table | What it holds |
+|---|---|
+| `RaidRushManagerTable` | The event: `event_name_locale` ("Raid Rush Mayhem"), subtitle ("MAYHEM"), `event_id` 250001, `ui_prefab` "mayhem", `battle_manager_id` / `trophy_manager_id` (2026), and `element_order` (the lobby order: Fire, Wind, Iron, Electric, Water). |
+| `RaidRushBattleManagerTable` (id 2026) | `monster_preset` / `rank_preset` / `achievement_preset` (the `preset_group_id` of the next three tables), `rush_point_value` 9987 (the Rush Point currency id), and the Rush Point name/description keys. |
+| `RaidRushBattlePresetTable` | One row per boss (12). It reuses Solo Raid preset fields (`solo_raid_manager_id`, `wave`, `monster_stage_lv` 390, `character_lv` 400, `monster_stage_lv_change_group` 905, …) plus `rush_point_max_value` and `rush_point_battle_bonus`. |
+| `RaidRushBattleAchievementRewardTable` | 22 steps: `condition_rush_point` (25 → 17,500), `reward_id`, `is_highlight` (steps 10, 17 and 22, which give the ROOKIE / VETERAN / ACE OF MAYHEM titles). |
+| `RaidRushBattleUnionRankTable` | 8 tiers by `priority`. `grant_type` is "Rank" (ranks 1, 2, 3, 4–10) or "RankPercent" (in 1/100 %: top 0–10%, 10–30%, 30–70%, 70–100%). Each tier has a `reward_id` and a `union_emblem_id` (4001–4008, "Union Icon"). |
+| `RaidRushTrophyItemTable` | Medals: 4 rows per element. `rank` 1 Gold, 2 Silver, 3 Bronze; 4 is the blank medal and isn't shown. Each has `condition_rush_point`, name and description. |
+| `RaidRushTrophyManagerTable` | `target_event_id` 250001, the medal group, and the gallery ("Medal Gallery") prefab names. `2026_raidrush_exhibition_name` isn't in the locale. |
 
-| Field | Name used | How we know |
-|---|---|---|
-| field_0 | id | 202601…202612 |
-| field_1 | season | 2026 in every row; also the season id in the other tables |
-| field_2 | solo_raid_manager_id | 1000034…1000045 are `SoloRaidManagerTable` ids, so the bosses come from Solo Raid seasons 34–45, the 2026 Solo Raids |
-| field_3 | element_id | Equals the boss's `MonsterTable.element_id` (100001 Fire … 500001 Iron) |
-| field_4 | character_lv | 400, like a Solo Raid Trial's `character_lv` |
-| field_5 | wave | A wave stage id. These are new waves (`…06`; the Solo Raid Trial waves end in `…02`) |
-| field_6 | monster_stage_lv | 390, the same as Solo Raid Trial stages |
-| field_7 | monster_stage_lv_change_group | 905: the 9-step HP-stage group the Museum Challenge modes use |
-| field_8, field_9, field_10 | dynamic_object_stage_lv, cover_stage_lv, spot_autocontrol | Same values and order as `SoloRaidPresetTable` |
-| field_11 | monster_id | The wave's target monster in `MonsterTable` |
-| field_12–field_15 | wave_name, wave_description, monster_image_si, monster_image | Locale keys and art names, like the Solo Raid preset |
-| field_16 | mayhem_image | `mayhem_mi_<boss>`, an event art name. Not downloaded. |
-| field_17, field_18 | ref_a, ref_b | **Unknown.** ref_a is 31–61 billion and ref_b 37–79. One falls as the other rises: ref_a × ref_b ≈ 2.3–2.5 × 10¹². Shown raw as "Ref A/B". |
+**What the game says about Rush Points** (in-game help, `HELP_RAID_RUSH_*`):
+- Your Solo Raid records from the past year are converted into Rush Points. Beating a record earns more.
+- An attempt is up to five battles. The damage dealt in each battle is converted into Rush Points.
+- Rewards use the sum of your best Rush Point result for each of the five elements. Medals use the result for each element.
+- A union's score is the sum of its 15 members with the most Rush Points, in the raid it picked as its ranked raid.
 
-**Damage per point (estimate on the page):**
-- The pages assume Rush Points grow in a straight line with damage, with "Ref A damage = Ref B points". So damage per point = Ref A ÷ Ref B, for example 398M for Only One and 1.29B for Ultra.
-- Using that, each boss page shows a damage ⇄ points calculator and the damage each trophy would need if all its points came from that boss.
-- **Not confirmed.** The game text that explains Rush Points isn't in the data yet. Trophy thresholds may also count points from several bosses or runs.
+**Damage → Rush Points: estimate.** The game doesn't state the formula. The page uses this model, which fits the data:
+- Rush Points = damage ÷ 1 billion × `rush_point_battle_bonus`.
+- Each battle's damage counts only up to `rush_point_max_value`.
+- **Why this model:** `rush_point_max_value` × `rush_point_battle_bonus` ÷ 1B is 2,260–2,490 points for every boss (e.g. Only One: 31.47B × 79 → 2,485). That's the same scale as the medal thresholds (Gold 1,730–2,860) and the reward steps (17,500 = five elements). Bosses with a higher max value (later, stronger Solo Raids) get a smaller bonus, so a full battle is worth about the same on every boss.
+- The Iron Gold medal (2,860) is above any single Iron boss's points at max. That fits a cap per battle with up to 5 battles per attempt.
+- **Not confirmed.** The earlier reading, "max value damage = bonus points", gave numbers about 30× too high and has been dropped.
 
 Same-name bosses exist: Altruia appears as both Electric (Z.E.U.S.) and Water (P.S.I.D.). The page labels each boss with its element.
-
-**`RaidRushBattleAchievementRewardTable`**: 22 rows.
-- Columns: id, season, step, point (Rush Points needed, 25 → 17500), reward_id (`RewardTable`), highlight (true on steps 10, 17 and 22).
-- The highlighted steps give user titles: step 10 → UserTitle 15001 (`USERTITLE_NAME_ROOKIEOFMAYHEM`), step 17 → 15002 (`…VETERANOFMAYHEM`), step 22 → 15003 (`…ACEOFMAYHEM`). Their English names aren't in the locale files yet.
-
-**`RaidRushBattleUnionRankTable`**: 8 union tiers.
-- Columns: id, season, tier, resource_id, grant_type, value_min, value_max, reward_id, emblem_id, emblem_name, emblem_desc.
-- `resource_id` runs "105"…"100", like `UnionRaidRankingTierTable.resource_id`.
-- `grant_type`: 1 = by rank (ranks 1, 2, 3, 4–10). 2 = by share of unions, in 1/100 % (0–1000 = top 10%, then 10–30%, 30–70% and 70–100%).
-- `emblem_id` (4001–4008) is a union emblem reward.
-
-**`RaidRushTrophyItemTable`**: 20 rows, 4 per element.
-- Columns: id, season, element_id, grade (1 Gold, 2 Silver, 3 Bronze, 4 Silhouette placeholder), prefab, icon, name, description, point.
-- `point` is **[inferred]** the Rush Points needed for that trophy, scored across the element's bosses. Example: Fire is Gold 2330, Silver 930, Bronze 220.
-
-**Other tables:**
-- `RaidRushBattleManagerTable` (1 row): season (×4), `point_currency_id` 9987 (not in `CurrencyTable`), the two union reward key names, and the Rush Point icon, name and description keys.
-- `RaidRushTrophyManagerTable` (1 row): season, an exhibition id (250001) and the exhibition name and prefab keys.
-- `RaidRushManagerTable` (1 row): decoded with the wrong types (its values are garbage), so it is not used. **[inferred]** It holds the season dates.
-
-**Text:** the RaidRush locale keys (Rush Point name and description, trophy names, emblem text, exhibition name) aren't in the locale files yet; those were last refreshed for StaticData 588579. The page falls back to "Rush Point" and leaves the trophy names blank. Boss names resolve, because they reuse the Solo Raid keys.
 
 ---
 

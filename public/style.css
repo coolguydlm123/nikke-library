@@ -891,3 +891,5 @@ body.at-home .sidebar { display: none; }
 .reward-grid thead th { white-space: normal; min-width: 64px; max-width: 104px; vertical-align: bottom; font-size: 12px; line-height: 1.25; }
 .reward-grid thead th .reward-icon { display: block; margin: 0 0 2px auto; width: 28px; height: 28px; }
 .reward-grid tbody tr:last-child { border-top: 2px solid var(--border); }
+.rr-help summary { cursor: pointer; padding: 3px 0; font-weight: 600; }
+.rr-help ul { margin: 2px 0 8px; padding-left: 20px; }
